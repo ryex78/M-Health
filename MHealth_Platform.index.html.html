@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>M Health Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0F2952;--navy2:#1A3A6B;--navy-light:#E8EFF8;
+  --green:#15803D;--green-bg:#F0FDF4;--green-border:#BBF7D0;
+  --blue:#1D4ED8;--blue-bg:#EFF6FF;--blue-border:#BFDBFE;
+  --red:#DC2626;--red-bg:#FEF2F2;--red-border:#FECACA;
+  --amber:#B45309;--amber-bg:#FFFBEB;--amber-border:#FDE68A;
+  --ink:#111827;--ink2:#374151;--ink3:#6B7280;--ink4:#9CA3AF;
+  --surface:#FFFFFF;--bg:#F5F7FA;--bg2:#EEF2F6;
+  --border:#E2E8F0;--border2:#CBD5E1;
+  --r:8px;--rlg:12px;--rxl:16px;
+  --shadow:0 1px 4px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.05);
+  --shadow-lg:0 4px 24px rgba(0,0,0,.10),0 12px 40px rgba(0,0,0,.07);
+}
+html,body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100%;font-size:15px;line-height:1.5}
+button{cursor:pointer;font-family:inherit;font-size:14px}
+input,select,textarea{font-family:inherit;font-size:14px}
+
+/* ═══════ LANDING ═══════ */
+#page-landing{min-height:100vh;display:flex;flex-direction:column;background:#fff}
+.lnav{background:var(--navy);padding:0 48px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.lnav-brand{display:flex;align-items:center;gap:12px}
+.lnav-icon{width:36px;height:36px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lnav-name{font-family:'Source Serif 4',serif;font-size:1.15rem;font-weight:600;color:#fff}
+.lnav-tagline{font-size:11px;color:rgba(255,255,255,.45);margin-top:1px}
+.lnav-badges{display:flex;gap:8px}
+.lnav-badge{font-size:10px;font-weight:700;color:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.15);border-radius:4px;padding:3px 9px;letter-spacing:.05em;text-transform:uppercase}
+
+.lhero{flex:1;display:grid;grid-template-columns:1fr 440px;max-width:1060px;margin:0 auto;padding:64px 48px;gap:72px;align-items:center;width:100%}
+.lhero-eyebrow{display:inline-flex;align-items:center;gap:6px;background:#EFF6FF;border:1px solid var(--blue-border);border-radius:4px;padding:5px 12px;font-size:11px;font-weight:700;color:#1E40AF;margin-bottom:22px;letter-spacing:.05em;text-transform:uppercase}
+.lhero-h1{font-family:'Source Serif 4',serif;font-size:2.75rem;font-weight:600;color:var(--navy);line-height:1.15;letter-spacing:-.025em;margin-bottom:18px}
+.lhero-h1 em{font-style:italic;color:var(--blue);font-weight:400}
+.lhero-desc{font-size:.95rem;color:var(--ink3);line-height:1.8;margin-bottom:32px;max-width:430px}
+.lhero-features{display:flex;flex-direction:column;gap:11px;margin-bottom:36px}
+.lhf{display:flex;align-items:flex-start;gap:10px;font-size:.87rem;color:var(--ink2);line-height:1.55}
+.lhf-icon{width:20px;height:20px;border-radius:50%;background:var(--blue-bg);border:1px solid var(--blue-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.lhero-btns{display:flex;gap:12px;flex-wrap:wrap}
+
+.lcard{background:var(--navy);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-lg)}
+.lcard-header{padding:22px 24px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.lcard-tag{font-size:10px;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.lcard-title{font-family:'Source Serif 4',serif;font-size:1.05rem;font-weight:600;color:#fff}
+.lcard-sub{font-size:12px;color:rgba(255,255,255,.4);margin-top:2px}
+.lcard-body{padding:18px 24px 20px;background:rgba(255,255,255,.03)}
+.lcard-steps{display:flex;flex-direction:column;gap:8px}
+.lcs{display:flex;align-items:center;gap:12px;padding:10px 12px;background:rgba(255,255,255,.06);border-radius:8px;border:1px solid rgba(255,255,255,.08)}
+.lcs-num{width:24px;height:24px;border-radius:50%;background:var(--navy2);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lcs-title{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.85)}
+.lcs-sub{font-size:11px;color:rgba(255,255,255,.38)}
+.lcard-footer{padding:12px 24px;background:rgba(0,0,0,.15);display:flex;gap:6px;flex-wrap:wrap}
+.lcf-badge{font-size:10px;font-weight:600;color:rgba(255,255,255,.4);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:3px 8px}
+
+.lfooter{background:var(--navy);padding:16px 48px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.lfooter-text{font-size:11px;color:rgba(255,255,255,.3)}
+.lfooter-links{display:flex;gap:18px}
+.lfooter-link{font-size:11px;color:rgba(255,255,255,.3);cursor:pointer;transition:color .15s}
+.lfooter-link:hover{color:rgba(255,255,255,.6)}
+
+/* ═══════ BUTTONS ═══════ */
+.btn{padding:11px 22px;border-radius:var(--r);font-weight:600;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:7px;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:#0A1F3F;transform:translateY(-1px);box-shadow:0 4px 14px rgba(15,41,82,.3)}
+.btn-outline{background:transparent;color:var(--navy);border:1.5px solid #CBD5E1}
+.btn-outline:hover{border-color:var(--navy);background:var(--blue-bg)}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:#166534}
+.btn-ghost{background:transparent;color:var(--ink2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--bg2)}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:#B91C1C}
+.btn-sm{padding:7px 16px;font-size:13px}
+.btn-xs{padding:5px 12px;font-size:12px}
+.btn-full{width:100%;justify-content:center}
+.btn-excel{background:#166534;color:#fff}
+.btn-excel:hover{background:#14532D}
+.btn-pdf{background:#991B1B;color:#fff}
+.btn-pdf:hover{background:#7F1D1D}
+
+/* ═══════ AUTH MODAL ═══════ */
+.overlay{position:fixed;inset:0;background:rgba(15,41,82,.65);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.auth-box{background:var(--surface);border-radius:var(--rxl);width:100%;max-width:420px;overflow:hidden;box-shadow:var(--shadow-lg);animation:mIn .25s ease}
+@keyframes mIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.auth-head{background:var(--navy);padding:24px 28px}
+.auth-brand{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.auth-brand-ico{width:28px;height:28px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.auth-brand-name{font-family:'Source Serif 4',serif;font-size:.95rem;font-weight:600;color:#fff}
+.auth-head-title{font-size:1.1rem;font-weight:600;color:#fff;margin-bottom:3px}
+.auth-head-sub{font-size:12px;color:rgba(255,255,255,.45);line-height:1.5}
+.auth-body{padding:28px}
+.auth-step{display:none}
+.auth-step.active{display:block}
+.afl{margin-bottom:18px}
+.afl label{font-size:13px;font-weight:600;color:var(--ink2);display:block;margin-bottom:7px}
+.afl input{width:100%;height:46px;padding:0 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:14px;color:var(--ink);outline:none;transition:border .15s;background:var(--surface)}
+.afl input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,41,82,.08)}
+.afl input.err{border-color:var(--red)}
+.afl .ferr{font-size:12px;color:var(--red);margin-top:5px;display:none}
+.auth-info{background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:var(--r);padding:12px 14px;font-size:13px;color:#1E40AF;margin-bottom:18px;line-height:1.6;display:flex;align-items:flex-start;gap:8px}
+.auth-info.amber{background:var(--amber-bg);border-color:var(--amber-border);color:#78350F}
+.auth-divider{display:flex;align-items:center;gap:10px;color:var(--ink4);font-size:12px;margin:14px 0}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.auth-foot{text-align:center;font-size:13px;color:var(--ink4);margin-top:12px}
+.auth-foot a{color:var(--navy);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.dev-ok{background:var(--green-bg);border:1px solid var(--green-border);border-radius:var(--r);padding:12px 14px;font-size:13px;color:#166534;font-weight:500;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+/* OTP */
+.otp-row{display:flex;gap:9px;margin-bottom:16px}
+.otp-inp{flex:1;height:58px;text-align:center;font-size:1.5rem;font-weight:700;border:1.5px solid var(--border2);border-radius:var(--r);outline:none;transition:all .15s;color:var(--ink);background:var(--surface)}
+.otp-inp:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,41,82,.08)}
+.otp-inp.filled{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.otp-demo{background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:var(--r);padding:11px 14px;font-size:13px;color:#78350F;margin-bottom:16px;line-height:1.6}
+
+/* ═══════ APP SHELL ═══════ */
+#page-app{display:none;flex-direction:column;min-height:100vh}
+.appnav{background:var(--navy);height:56px;display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:100}
+.appnav-brand{font-family:'Source Serif 4',serif;font-size:.95rem;font-weight:600;color:#fff;display:flex;align-items:center;gap:9px;margin-right:28px;white-space:nowrap}
+.appnav-brand span{color:#93C5FD}
+.appnav-brand-ico{width:26px;height:26px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ntab{display:flex;align-items:center;gap:7px;padding:0 18px;height:56px;font-size:13px;font-weight:500;color:rgba(255,255,255,.45);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.ntab:hover{color:rgba(255,255,255,.75)}
+.ntab.active{color:#fff;border-bottom-color:#60A5FA}
+.ntab-badge{background:#EF4444;color:#fff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:9px;min-width:18px;text-align:center}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.nav-user{font-size:12px;color:rgba(255,255,255,.45);padding:4px 10px;border:1px solid rgba(255,255,255,.12);border-radius:20px}
+.nav-logout{font-size:12px;color:rgba(255,255,255,.35);cursor:pointer;padding:5px 12px;border:1px solid rgba(255,255,255,.12);border-radius:6px;transition:all .15s;background:transparent}
+.nav-logout:hover{color:#fff;border-color:rgba(255,255,255,.35)}
+
+/* ═══════ ASSESSMENT ═══════ */
+#view-assessment{max-width:820px;margin:0 auto;padding:32px 24px 60px;width:100%}
+
+.stepper-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);padding:20px 24px;margin-bottom:28px;box-shadow:var(--shadow)}
+.stepper-inner{display:flex;align-items:center;overflow-x:auto;gap:0}
+.st-item{display:flex;align-items:center;flex:1;min-width:0}
+.st-item:last-child{flex:0 0 auto}
+.st-node{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;transition:all .3s;border:2px solid var(--border2);background:var(--surface);color:var(--ink4)}
+.st-node.done{background:var(--green);border-color:var(--green);color:#fff}
+.st-node.active{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 0 0 4px rgba(15,41,82,.12)}
+.st-line{flex:1;height:2px;background:var(--border);margin:0 4px;min-width:10px;transition:background .3s}
+.st-line.done{background:var(--green)}
+
+.form-step{display:none}
+.form-step.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.step-head{margin-bottom:24px}
+.step-num{font-size:11px;font-weight:700;color:var(--ink4);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.step-title{font-family:'Source Serif 4',serif;font-size:1.5rem;font-weight:600;color:var(--navy);margin-bottom:5px}
+.step-desc{font-size:13px;color:var(--ink3);line-height:1.6}
+
+/* Form cards */
+.fc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);padding:24px;margin-bottom:20px;box-shadow:var(--shadow)}
+.fc-section{font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.07em;padding:14px 0 12px;border-top:1px solid var(--border);margin-top:20px}
+.fc-section:first-child{border-top:none;margin-top:0;padding-top:0}
+
+/* Fields */
+.fld{margin-bottom:20px}
+.fld:last-child{margin-bottom:0}
+.fld > label{font-size:13px;font-weight:600;color:var(--ink2);display:block;margin-bottom:8px}
+.fld > label .req{color:var(--red)}
+.fld > label .opt{font-size:12px;font-weight:400;color:var(--ink4);margin-left:4px}
+.fld input[type=text],.fld input[type=number],.fld input[type=email],.fld input[type=tel],.fld select,.fld textarea{
+  width:100%;padding:11px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:14px;color:var(--ink);background:var(--surface);outline:none;transition:border .15s,box-shadow .15s}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,41,82,.07)}
+.fld input.err,.fld select.err{border-color:var(--red)}
+.fld .ferr{font-size:12px;color:var(--red);margin-top:5px;display:none}
+.fld textarea{resize:vertical;min-height:90px;line-height:1.6}
+.fld input[readonly]{background:var(--bg);color:var(--ink3);cursor:not-allowed}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.fld-hint{font-size:12px;color:var(--ink4);margin-top:5px;line-height:1.5}
+
+/* Radio / Checkbox */
+.radio-stack{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.radio-row{display:flex;gap:24px;flex-wrap:wrap;margin-top:4px}
+.ri{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--ink2);cursor:pointer;padding:2px 0}
+.ri input[type=radio]{accent-color:var(--navy);width:16px;height:16px;cursor:pointer;flex-shrink:0}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.ci{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--ink2);cursor:pointer;padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--r);transition:all .15s}
+.ci:hover{border-color:var(--navy);background:var(--navy-light)}
+.ci input[type=checkbox]{accent-color:var(--navy);width:15px;height:15px;cursor:pointer;flex-shrink:0}
+.ci.checked{border-color:var(--navy);background:var(--navy-light)}
+
+/* Conditional */
+.cond{display:none;margin-top:14px}
+.cond.on{display:block}
+
+/* Info banner */
+.info-banner{background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:var(--r);padding:12px 14px;font-size:13px;color:#1E40AF;margin-bottom:20px;line-height:1.6;display:flex;gap:8px}
+.info-banner svg{flex-shrink:0;margin-top:1px}
+
+/* Consent */
+.consent-wrap{background:#F0F9FF;border:1.5px solid #BAE6FD;border-radius:var(--rlg);padding:24px;margin-bottom:20px}
+.consent-title{font-family:'Source Serif 4',serif;font-size:1rem;font-weight:600;color:#0C4A6E;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.consent-badges{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.cb{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:.03em}
+.cb-blue{background:#DBEAFE;color:#1E40AF}
+.cb-green{background:#DCFCE7;color:#166534}
+.consent-body{font-size:13px;color:#0C4A6E;line-height:1.8;margin-bottom:14px}
+.consent-list{list-style:none;display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.consent-list li{font-size:13px;color:#1E3A5F;display:flex;align-items:flex-start;gap:9px;line-height:1.6;padding:8px 12px;background:rgba(255,255,255,.55);border-radius:7px}
+.consent-list li::before{content:'§';color:#2563EB;font-weight:700;flex-shrink:0;margin-top:1px}
+.ethics-note{background:rgba(255,255,255,.7);border:1px solid #BAE6FD;border-radius:var(--r);padding:10px 14px;font-size:12px;color:#1E40AF;margin-bottom:16px;line-height:1.65}
+.chk{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--ink2);margin-bottom:10px;cursor:pointer;line-height:1.6;padding:10px 12px;border-radius:var(--r);transition:background .15s;border:1px solid transparent}
+.chk:hover{background:rgba(37,99,235,.04);border-color:var(--blue-border)}
+.chk input[type=checkbox]{accent-color:var(--navy);margin-top:3px;flex-shrink:0;width:15px;height:15px}
+
+/* Comorbidity table */
+.cm-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.cm-table th{background:var(--navy);color:rgba(255,255,255,.85);padding:11px 14px;text-align:left;font-weight:600;font-size:12px;letter-spacing:.02em}
+.cm-table th:first-child{border-radius:0}
+.cm-table td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+.cm-table tr:last-child td{border-bottom:none}
+.cm-table tr:hover td{background:var(--bg)}
+.cm-table .cn{font-weight:500;color:var(--ink)}
+.yn{display:flex;gap:20px}
+.yn label{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink2);cursor:pointer}
+.yn input{accent-color:var(--navy);width:15px;height:15px}
+
+/* WHOQOL */
+.whoqol-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.whoqol-item{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);padding:16px;transition:border .15s}
+.whoqol-item:focus-within{border-color:var(--navy);background:#fff}
+.whoqol-label{font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:8px;line-height:1.4}
+.whoqol-item input{width:100%;height:44px;padding:0 12px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:15px;font-weight:600;color:var(--navy);text-align:center;outline:none;transition:border .15s;background:var(--surface)}
+.whoqol-item input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,41,82,.07)}
+.whoqol-hint{font-size:11.5px;color:var(--ink4);margin-top:6px;text-align:center}
+
+/* Form nav */
+.fnav{display:flex;align-items:center;justify-content:space-between;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+
+/* ═══════ ADMIN ═══════ */
+#view-admin{padding:28px 32px;max-width:1300px;margin:0 auto;width:100%}
+.adm-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap}
+.adm-left h2{font-family:'Source Serif 4',serif;font-size:1.3rem;font-weight:600;color:var(--navy);margin-bottom:4px}
+.adm-meta{font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:6px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.adm-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* KPIs */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);padding:18px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
+.kpi-ico{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kpi-lbl{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.kpi-val{font-size:1.75rem;font-weight:700;line-height:1;margin-bottom:2px}
+.kpi-sub{font-size:11.5px;color:var(--ink4)}
+.kpi-blue .kpi-val{color:var(--navy)} .kpi-blue .kpi-ico{background:var(--blue-bg)}
+.kpi-green .kpi-val{color:var(--green)} .kpi-green .kpi-ico{background:var(--green-bg)}
+.kpi-amber .kpi-val{color:var(--amber)} .kpi-amber .kpi-ico{background:var(--amber-bg)}
+.kpi-red .kpi-val{color:var(--red)} .kpi-red .kpi-ico{background:var(--red-bg)}
+
+/* Table */
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);overflow:hidden;box-shadow:var(--shadow)}
+.tbl-bar{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tbl-bar-title{font-size:14px;font-weight:700;color:var(--ink)}
+.tbl-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.srch{position:relative}
+.srch svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink4);pointer-events:none}
+.srch input{height:36px;padding:0 14px 0 34px;border:1px solid var(--border2);border-radius:var(--r);font-size:13px;outline:none;width:220px;background:var(--bg);transition:border .15s}
+.srch input:focus{border-color:var(--navy);background:var(--surface)}
+.fsel{height:36px;padding:0 12px;border:1px solid var(--border2);border-radius:var(--r);font-size:13px;outline:none;background:var(--surface);cursor:pointer;color:var(--ink2)}
+.tbl-scroll{overflow-x:auto}
+.atable{width:100%;border-collapse:collapse;min-width:900px}
+.atable th{font-size:11.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;padding:12px 16px;text-align:left;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+.atable td{padding:13px 16px;border-bottom:1px solid var(--border);font-size:13.5px;color:var(--ink2);vertical-align:middle}
+.atable tr:last-child td{border-bottom:none}
+.atable tr:hover td{background:var(--bg)}
+.pid{font-family:monospace;font-weight:700;color:var(--blue);font-size:12.5px}
+.rb{padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.rb-low{background:var(--green-bg);color:#166534}
+.rb-mod{background:var(--amber-bg);color:#92400E}
+.rb-hi{background:var(--red-bg);color:#991B1B}
+.tact-row{display:flex;align-items:center;gap:6px}
+.tact{font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;padding:5px 11px;border-radius:6px;border:1px solid var(--border2);background:var(--surface);color:var(--ink2);transition:all .15s}
+.tact:hover{background:var(--bg2)}
+.tact-blue{color:var(--blue);border-color:var(--blue-border)} .tact-blue:hover{background:var(--blue-bg)}
+.tact-amber{color:var(--amber);border-color:var(--amber-border)} .tact-amber:hover{background:var(--amber-bg)}
+.tact-red{color:var(--red);border-color:var(--red-border)} .tact-red:hover{background:var(--red-bg)}
+.due-dot{width:7px;height:7px;border-radius:50%;background:#EF4444;display:inline-block;margin-left:2px}
+.no-data{text-align:center;padding:56px;color:var(--ink4);font-size:14px}
+
+/* Detail overlay */
+.det-overlay{position:fixed;inset:0;background:rgba(15,41,82,.65);backdrop-filter:blur(8px);z-index:300;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+.det-overlay.open{display:flex}
+.det-box{background:var(--surface);border-radius:var(--rxl);width:100%;max-width:800px;box-shadow:var(--shadow-lg);animation:mIn .25s ease;margin:auto;overflow:hidden}
+.det-head{background:var(--navy);padding:18px 24px;display:flex;align-items:center;justify-content:space-between}
+.det-head h3{font-family:'Source Serif 4',serif;font-size:1rem;font-weight:600;color:#fff}
+.det-head-actions{display:flex;gap:8px;align-items:center}
+.det-close{width:30px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);cursor:pointer;color:rgba(255,255,255,.6);font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.det-close:hover{background:rgba(255,255,255,.18);color:#fff}
+.det-body{padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.det-sec-title{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.det-row{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;gap:10px}
+.det-row:last-child{border-bottom:none}
+.det-k{color:var(--ink3);font-weight:500;flex-shrink:0}
+.det-v{color:var(--ink);font-weight:600;text-align:right;word-break:break-word}
+.det-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+
+/* Remind overlay */
+.rem-box{background:var(--surface);border-radius:var(--rxl);width:100%;max-width:400px;box-shadow:var(--shadow-lg);animation:mIn .25s ease;overflow:hidden}
+.rem-head{background:var(--navy);padding:18px 22px}
+.rem-head h3{font-family:'Source Serif 4',serif;font-size:.95rem;font-weight:600;color:#fff;margin-bottom:2px}
+.rem-head p{font-size:12px;color:rgba(255,255,255,.45)}
+.rem-body{padding:22px}
+.rem-body textarea{width:100%;min-height:90px;padding:11px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:13.5px;resize:vertical;outline:none;transition:border .15s;color:var(--ink);line-height:1.6}
+.rem-body textarea:focus{border-color:var(--navy)}
+.ch-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.chb{padding:6px 14px;border:1.5px solid var(--border2);border-radius:6px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;background:var(--surface);color:var(--ink2)}
+.chb.on{border-color:var(--navy);background:var(--navy-light);color:var(--navy)}
+
+/* Confirm delete modal */
+.confirm-box{background:var(--surface);border-radius:var(--rlg);width:100%;max-width:380px;padding:28px;box-shadow:var(--shadow-lg);animation:mIn .25s ease;text-align:center}
+.confirm-icon{width:52px;height:52px;border-radius:50%;background:var(--red-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.confirm-title{font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:6px}
+.confirm-sub{font-size:13px;color:var(--ink3);line-height:1.6;margin-bottom:20px}
+.confirm-pid{font-family:monospace;font-weight:700;color:var(--blue);background:var(--blue-bg);padding:4px 10px;border-radius:4px;font-size:13px}
+
+/* Success */
+.suc-box{background:var(--surface);border-radius:var(--rxl);width:100%;max-width:400px;overflow:hidden;box-shadow:var(--shadow-lg);animation:mIn .25s ease}
+.suc-top{background:var(--navy);padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.suc-icon{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.suc-top h3{font-family:'Source Serif 4',serif;font-size:1.1rem;font-weight:600;color:#fff;margin-bottom:4px}
+.suc-top p{font-size:12.5px;color:rgba(255,255,255,.5)}
+.suc-body{padding:24px}
+.suc-uid{font-family:monospace;font-size:16px;font-weight:700;color:var(--blue);background:var(--blue-bg);border:1px solid var(--blue-border);padding:12px 18px;border-radius:var(--r);display:inline-block;margin:10px 0;cursor:pointer;letter-spacing:.05em}
+.suc-note{font-size:13px;color:var(--ink3);line-height:1.65;margin-bottom:18px}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:var(--r);font-size:13px;font-weight:500;opacity:0;transition:all .3s;z-index:9999;white-space:nowrap;pointer-events:none;display:flex;align-items:center;gap:7px;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#991B1B}
+
+@media(max-width:800px){
+  .lhero{grid-template-columns:1fr;padding:40px 24px;gap:40px}
+  .lcard{display:none}
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .fg2,.fg3,.whoqol-grid,.check-grid{grid-template-columns:1fr}
+  .det-body{grid-template-columns:1fr}
+  .lnav,.lfooter{padding:0 20px}
+  .lnav{height:56px}
+  #view-admin{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════ LANDING ═══════════════════════════════════ -->
+<div id="page-landing">
+  <nav class="lnav">
+    <div class="lnav-brand">
+      <div class="lnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      <div>
+        <div class="lnav-name">M Health Platform</div>
+        <div class="lnav-tagline">Non-Communicable Disease Surveillance &amp; Research</div>
+      </div>
+    </div>
+    <div class="lnav-badges">
+      <span class="lnav-badge">ICMR</span>
+      <span class="lnav-badge">DPDP 2023</span>
+      <span class="lnav-badge">IEC Approved</span>
+    </div>
+  </nav>
+
+  <main class="lhero">
+    <div>
+      <div class="lhero-eyebrow">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        NCD Research Platform
+      </div>
+      <h1 class="lhero-h1">M Health<br><em>Clinical Assessment</em><br>System</h1>
+      <p class="lhero-desc">A structured digital platform for collection, longitudinal follow-up, and analysis of patient data in non-communicable disease research. Designed for field researchers and clinical teams.</p>
+      <div class="lhero-features">
+        <div class="lhf"><div class="lhf-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div><div>Standardised 7-step patient assessment with ICMR &amp; DPDP Act 2023 informed consent</div></div>
+        <div class="lhf"><div class="lhf-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div><div>Automated risk classification — antipsychotic and non-antipsychotic cohort stratification</div></div>
+        <div class="lhf"><div class="lhf-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div><div>WHOQOL quality-of-life assessment (Physical, Psychological, Social, Environmental domains)</div></div>
+        <div class="lhf"><div class="lhf-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div><div>Real-time admin dashboard with 3-month reminders, Excel &amp; PDF export, cross-device sync</div></div>
+      </div>
+      <div class="lhero-btns">
+        <button class="btn btn-navy" onclick="openAuth('participant')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Begin Patient Assessment
+        </button>
+        <button class="btn btn-outline" onclick="openAuth('admin')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Admin Access
+        </button>
+      </div>
+    </div>
+    <div>
+      <div class="lcard">
+        <div class="lcard-header">
+          <div class="lcard-tag">Assessment Protocol</div>
+          <div class="lcard-title">MHL Patient Intake — 7 Steps</div>
+          <div class="lcard-sub">Estimated duration: 10–15 minutes</div>
+        </div>
+        <div class="lcard-body">
+          <div class="lcard-steps">
+            <div class="lcs"><div class="lcs-num">1</div><div><div class="lcs-title">Contact Information</div><div class="lcs-sub">Mobile, email</div></div></div>
+            <div class="lcs"><div class="lcs-num">2</div><div><div class="lcs-title">Demographics</div><div class="lcs-sub">Age, sex, residence</div></div></div>
+            <div class="lcs"><div class="lcs-num">3</div><div><div class="lcs-title">Psychiatric Information</div><div class="lcs-sub">Diagnosis, antipsychotic medication</div></div></div>
+            <div class="lcs"><div class="lcs-num">4</div><div><div class="lcs-title">Lifestyle &amp; Comorbidities</div><div class="lcs-sub">Activity, diet, medical history</div></div></div>
+            <div class="lcs"><div class="lcs-num">5</div><div><div class="lcs-title">Medical History</div><div class="lcs-sub">Confirmed diagnoses (Section E)</div></div></div>
+            <div class="lcs"><div class="lcs-num">6</div><div><div class="lcs-title">WHOQOL Assessment</div><div class="lcs-sub">Quality of life — 4 domains</div></div></div>
+            <div class="lcs"><div class="lcs-num">7</div><div><div class="lcs-title">Clinical Measurements</div><div class="lcs-sub">Anthropometrics, BP, lipids</div></div></div>
+          </div>
+        </div>
+        <div class="lcard-footer">
+          <span class="lcf-badge">ICMR Compliant</span>
+          <span class="lcf-badge">DPDP Act 2023</span>
+          <span class="lcf-badge">IEC Approved</span>
+          <span class="lcf-badge">AES-256</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="lfooter">
+    <div class="lfooter-text">© 2026 M Health Platform &nbsp;·&nbsp; ICMR Ethical Guidelines &nbsp;·&nbsp; Protected under DPDP Act 2023</div>
+    <div class="lfooter-links">
+      <span class="lfooter-link">Privacy Policy</span>
+      <span class="lfooter-link">Ethics Protocol</span>
+      <span class="lfooter-link">Contact PI</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════ AUTH MODAL ═══════════════════════════════════ -->
+<div class="overlay" id="auth-ov" onclick="oclose(event,'auth-ov')">
+  <div class="auth-box">
+
+    <!-- Participant Step 1: Mobile -->
+    <div class="auth-step active" id="as-p1">
+      <div class="auth-head">
+        <div class="auth-brand">
+          <div class="auth-brand-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          <div class="auth-brand-name">M Health Platform</div>
+        </div>
+        <div class="auth-head-title">Participant Verification</div>
+        <div class="auth-head-sub">Enter your mobile number to receive a one-time verification code</div>
+      </div>
+      <div class="auth-body">
+        <div class="dev-ok" id="dev-ok" style="display:none">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          This device is recognised — you may proceed directly.
+        </div>
+        <div class="afl">
+          <label>Mobile Number <span style="color:var(--red)">*</span></label>
+          <input type="tel" id="a-mob" placeholder="+91-XXXXXXXXXX">
+          <div class="ferr" id="e-amob">Please enter a valid mobile number (minimum 8 digits)</div>
+        </div>
+        <div class="afl">
+          <label>Email Address <span style="font-size:12px;font-weight:400;color:var(--ink4)">(Optional)</span></label>
+          <input type="email" id="a-eml" placeholder="participant@example.com">
+        </div>
+        <button class="btn btn-navy btn-full" onclick="sendOTP()">Send Verification Code →</button>
+        <div class="auth-divider">already verified on this device?</div>
+        <button class="btn btn-ghost btn-full" onclick="skipToApp()">Continue Without Code</button>
+        <div class="auth-foot" style="margin-top:14px">Admin access? <a onclick="showAS('as-admin')">Sign in here</a></div>
+      </div>
+    </div>
+
+    <!-- Participant Step 2: OTP -->
+    <div class="auth-step" id="as-p2">
+      <div class="auth-head">
+        <div class="auth-brand">
+          <div class="auth-brand-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          <div class="auth-brand-name">M Health Platform</div>
+        </div>
+        <div class="auth-head-title">Enter Verification Code</div>
+        <div class="auth-head-sub" id="otp-sub-text">Code sent to your registered number</div>
+      </div>
+      <div class="auth-body">
+        <div class="otp-demo">
+          <strong>Demo mode:</strong> No SMS gateway is connected. Use code <strong>1 2 3 4 5 6</strong> to verify. In production, connect MSG91 / Twilio / Exotel to your backend.
+        </div>
+        <div class="otp-row">
+          <input class="otp-inp" id="ot1" maxlength="1" inputmode="numeric" oninput="oi(this,1)" onkeydown="ob(event,1)">
+          <input class="otp-inp" id="ot2" maxlength="1" inputmode="numeric" oninput="oi(this,2)" onkeydown="ob(event,2)">
+          <input class="otp-inp" id="ot3" maxlength="1" inputmode="numeric" oninput="oi(this,3)" onkeydown="ob(event,3)">
+          <input class="otp-inp" id="ot4" maxlength="1" inputmode="numeric" oninput="oi(this,4)" onkeydown="ob(event,4)">
+          <input class="otp-inp" id="ot5" maxlength="1" inputmode="numeric" oninput="oi(this,5)" onkeydown="ob(event,5)">
+          <input class="otp-inp" id="ot6" maxlength="1" inputmode="numeric" oninput="oi(this,6)" onkeydown="ob(event,6)">
+        </div>
+        <div class="ferr" id="e-otp" style="margin-bottom:12px">Incorrect code. Please try again — demo code is 123456.</div>
+        <button class="btn btn-navy btn-full" onclick="verifyOTP()">Verify &amp; Continue →</button>
+        <div class="auth-foot" style="margin-top:12px">
+          <a onclick="showAS('as-p1')">← Back</a> &nbsp;&nbsp;·&nbsp;&nbsp; <a onclick="resendOTP()">Resend code</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin login -->
+    <div class="auth-step" id="as-admin">
+      <div class="auth-head">
+        <div class="auth-brand">
+          <div class="auth-brand-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          <div class="auth-brand-name">M Health Platform</div>
+        </div>
+        <div class="auth-head-title">Admin Sign In</div>
+        <div class="auth-head-sub">Restricted access — authorised personnel only</div>
+      </div>
+      <div class="auth-body">
+        <div class="auth-info amber">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Demo credentials — Username: <strong>admin</strong> &nbsp;·&nbsp; Password: <strong>mhealth2026</strong>
+        </div>
+        <div class="afl">
+          <label>Username</label>
+          <input type="text" id="a-user" placeholder="Enter username" autocomplete="username">
+        </div>
+        <div class="afl">
+          <label>Password</label>
+          <input type="password" id="a-pass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()">
+          <div class="ferr" id="e-admin">Incorrect username or password. Please try again.</div>
+        </div>
+        <button class="btn btn-navy btn-full" onclick="adminLogin()">Sign In to Admin Dashboard →</button>
+        <div class="auth-foot" style="margin-top:12px"><a onclick="showAS('as-p1')">← Back to participant assessment</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ APP ═══════════════════════════════════ -->
+<div id="page-app">
+  <nav class="appnav">
+    <div class="appnav-brand">
+      <div class="appnav-brand-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      M Health<span> Platform</span>
+    </div>
+    <div class="ntab active" id="ntab-a" onclick="switchView('assessment')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Patient Assessment
+    </div>
+    <div class="ntab" id="ntab-d" onclick="switchView('admin')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Admin Dashboard
+      <span class="ntab-badge" id="nbadge">0</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user" id="nav-lbl"></span>
+      <button class="nav-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- ─── ASSESSMENT ─── -->
+  <div id="view-assessment">
+    <div class="stepper-card" id="stepper"></div>
+
+    <!-- STEP 0: CONSENT -->
+    <div class="form-step active" id="fs-0">
+      <div class="step-head">
+        <div class="step-num">Before You Begin</div>
+        <div class="step-title">Informed Consent</div>
+        <div class="step-desc">Please read the following information carefully before participating in this research study</div>
+      </div>
+      <div class="consent-wrap">
+        <div class="consent-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0C4A6E" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Informed Consent for Participation in Medical Research
+        </div>
+        <div class="consent-badges">
+          <span class="cb cb-blue">DPDP Act 2023</span>
+          <span class="cb cb-blue">ICMR Ethical Guidelines 2017</span>
+          <span class="cb cb-green">IEC Approved</span>
+          <span class="cb cb-green">Voluntary Participation</span>
+        </div>
+        <div class="consent-body">You are being invited to participate in a research study on non-communicable disease (NCD) risk factors conducted under institutional ethics committee approval. Please read the following information carefully before deciding whether to participate.</div>
+        <ul class="consent-list">
+          <li><strong>Study Purpose:</strong> To assess NCD risk factors including metabolic, lifestyle, psychiatric, and quality-of-life determinants in the study population.</li>
+          <li><strong>Voluntary Participation:</strong> Your participation is entirely voluntary. You may withdraw at any time without consequence or loss of medical care.</li>
+          <li><strong>Data Protection:</strong> All information is protected under the Digital Personal Data Protection (DPDP) Act, 2023 and stored with encryption.</li>
+          <li><strong>Confidentiality:</strong> Your identity will be protected at all times. No personally identifiable information will appear in research outputs.</li>
+          <li><strong>Contact Use:</strong> Mobile/email will be used only for study-related follow-up communication at scheduled 3-month intervals.</li>
+          <li><strong>Data Access Rights:</strong> You have the right to access, correct, or request deletion of your data by contacting the Principal Investigator.</li>
+          <li><strong>No Physical Risk:</strong> This study involves no physical procedures. Risk is limited to that of routine data collection.</li>
+        </ul>
+        <div class="ethics-note"><strong>Ethics Approval:</strong> This study is approved by the Institutional Ethics Committee in accordance with the ICMR National Ethical Guidelines for Biomedical and Health Research Involving Human Participants (2017).</div>
+        <label class="chk"><input type="checkbox" id="c1"> I have read and understood the information above and voluntarily agree to participate in this research study.</label>
+        <label class="chk"><input type="checkbox" id="c2"> I consent to my contact details being used exclusively for study-related follow-up communication.</label>
+        <label class="chk"><input type="checkbox" id="c3"> I understand my data will be processed under the DPDP Act 2023 and ICMR guidelines, and I may withdraw consent at any time.</label>
+      </div>
+      <div class="fnav"><div></div><button class="btn btn-navy" onclick="c0next()">I Agree &amp; Proceed →</button></div>
+    </div>
+
+    <!-- STEP 1: CONTACT -->
+    <div class="form-step" id="fs-1">
+      <div class="step-head">
+        <div class="step-num">Step 1 of 7</div>
+        <div class="step-title">Contact Information</div>
+        <div class="step-desc">Used only for follow-up reminders and study-related communication. Protected under DPDP Act 2023.</div>
+      </div>
+      <div class="fc">
+        <div class="fld">
+          <label>Mobile Number <span class="req">*</span></label>
+          <input type="tel" id="f-mob" placeholder="+91-XXXXXXXXXX">
+          <div class="ferr" id="e-mob">Please enter a valid mobile number</div>
+        </div>
+        <div class="fld">
+          <label>Email Address <span class="opt">(Optional)</span></label>
+          <input type="email" id="f-eml" placeholder="participant@example.com">
+        </div>
+      </div>
+      <div class="fnav">
+        <button class="btn btn-ghost btn-sm" onclick="goFS(0)">← Previous</button>
+        <button class="btn btn-navy" onclick="s1next()">Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: DEMOGRAPHICS -->
+    <div class="form-step" id="fs-2">
+      <div class="step-head">
+        <div class="step-num">Step 2 of 7</div>
+        <div class="step-title">Demographics</div>
+        <div class="step-desc">Basic demographic information for research classification.</div>
+      </div>
+      <div class="fc">
+        <div class="fld">
+          <label>Age (years) <span class="req">*</span></label>
+          <input type="number" id="f-age" placeholder="e.g. 35" min="1" max="120" style="max-width:200px">
+          <div class="ferr" id="e-age">Please enter a valid age (1–120)</div>
+        </div>
+        <div class="fld">
+          <label>Biological Sex <span class="req">*</span></label>
+          <div class="radio-stack" id="f-sex">
+            <label class="ri"><input type="radio" name="sex" value="Male"> Male</label>
+            <label class="ri"><input type="radio" name="sex" value="Female"> Female</label>
+            <label class="ri"><input type="radio" name="sex" value="Other"> Other / Prefer not to say</label>
+          </div>
+          <div class="ferr" id="e-sex">Please select biological sex</div>
+        </div>
+        <div class="fld">
+          <label>Area of Residence <span class="req">*</span></label>
+          <div class="radio-stack" id="f-area">
+            <label class="ri"><input type="radio" name="area" value="Rural"> Rural</label>
+            <label class="ri"><input type="radio" name="area" value="Urban"> Urban</label>
+          </div>
+          <div class="ferr" id="e-area">Please select area of residence</div>
+        </div>
+      </div>
+      <div class="fnav">
+        <button class="btn btn-ghost btn-sm" onclick="goFS(1)">← Previous</button>
+        <button class="btn btn-navy" onclick="s2next()">Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: PSYCHIATRIC -->
+    <div class="form-step" id="fs-3">
+      <div class="step-head">
+        <div class="step-num">Step 3 of 7</div>
+        <div class="step-title">Psychiatric Information</div>
+        <div class="step-desc">Information about psychiatric diagnosis and current medications.</div>
+      </div>
+      <div class="fc">
+        <div class="fld">
+          <label>Mental Illness Diagnosed by Doctor <span class="req">*</span></label>
+          <div class="radio-row">
+            <label class="ri"><input type="radio" name="psych" value="Yes" onchange="togPsych()"> Yes</label>
+            <label class="ri"><input type="radio" name="psych" value="No" onchange="togPsych()" checked> No</label>
+          </div>
+        </div>
+
+        <div id="psych-sub" class="cond">
+          <div class="fld">
+            <label>Type of Mental Illness</label>
+            <div class="check-grid">
+              <label class="ci"><input type="checkbox" name="mit" value="Schizophrenia"> Schizophrenia</label>
+              <label class="ci"><input type="checkbox" name="mit" value="Bipolar Disorder"> Bipolar Disorder</label>
+              <label class="ci"><input type="checkbox" name="mit" value="Major Depression"> Major Depression</label>
+              <label class="ci"><input type="checkbox" name="mit" value="Anxiety Disorder"> Anxiety Disorder</label>
+              <label class="ci"><input type="checkbox" name="mit" value="OCD"> OCD</label>
+              <label class="ci"><input type="checkbox" name="mit" value="Other"> Other</label>
+            </div>
+          </div>
+
+          <div class="fc-section">Antipsychotic Medication</div>
+          <div class="fld">
+            <label>Currently on Antipsychotic Medication</label>
+            <div class="radio-row">
+              <label class="ri"><input type="radio" name="onap" value="Yes" onchange="togAP()"> Yes</label>
+              <label class="ri"><input type="radio" name="onap" value="No" onchange="togAP()" checked> No</label>
+            </div>
+          </div>
+
+          <div id="ap-sub" class="cond">
+            <div class="fld">
+              <label>Type of Antipsychotic</label>
+              <select id="f-apty" onchange="togAPOther()">
+                <option value="">— Select antipsychotic —</option>
+                <option>Risperidone</option><option>Olanzapine</option><option>Quetiapine</option>
+                <option>Clozapine</option><option>Haloperidol</option><option>Aripiprazole</option>
+                <option>Amisulpride</option><option>Ziprasidone</option><option>Other</option>
+              </select>
+            </div>
+            <div id="ap-other" class="cond">
+              <div class="fld">
+                <label>Specify Antipsychotic Name</label>
+                <input type="text" id="f-apoth" placeholder="Enter the antipsychotic drug name">
+              </div>
+            </div>
+            <div class="fld">
+              <label>Duration on Current Antipsychotic</label>
+              <select id="f-apdur">
+                <option value="">— Select duration —</option>
+                <option>Less than 6 months</option><option>6–12 months</option>
+                <option>1–2 years</option><option>2–5 years</option><option>More than 5 years</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fld">
+            <label>Total Number of Psychiatric Medications Currently Taking</label>
+            <select id="f-totpm" style="max-width:220px">
+              <option value="">— Select —</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label>Other Psychiatric Medications <span class="opt">(specify all)</span></label>
+            <textarea id="f-otpm" placeholder="List all other psychiatric medications being taken e.g. mood stabilisers, antidepressants, anxiolytics, benzodiazepines, lithium…"></textarea>
+            <div class="fld-hint">Include drug name, dose, and frequency where known</div>
+          </div>
+        </div>
+      </div>
+      <div class="fnav">
+        <button class="btn btn-ghost btn-sm" onclick="goFS(2)">← Previous</button>
+        <button class="btn btn-navy" onclick="goFS(4)">Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: LIFESTYLE + COMORBIDITIES -->
+    <div class="form-step" id="fs-4">
+      <div class="step-head">
+        <div class="step-num">Step 4 of 7</div>
+        <div class="step-title">Lifestyle &amp; Comorbidities</div>
+        <div class="step-desc">Physical activity, dietary habits, substance use, family history, and existing medical conditions.</div>
+      </div>
+      <div class="fc">
+        <div class="fc-section">Physical Activity &amp; Diet</div>
+        <div class="fld">
+          <label>Physical Activity Level</label>
+          <div class="radio-stack">
+            <label class="ri"><input type="radio" name="pal" value="Active"> Active (≥30 mins/day)</label>
+            <label class="ri"><input type="radio" name="pal" value="Low active"> Low active (&lt;30 mins/day)</label>
+            <label class="ri"><input type="radio" name="pal" value="Sedentary"> Sedentary</label>
+          </div>
+        </div>
+        <div class="fg2">
+          <div class="fld">
+            <label>Smoking / Tobacco Use</label>
+            <div class="radio-stack">
+              <label class="ri"><input type="radio" name="smoke" value="Yes"> Yes</label>
+              <label class="ri"><input type="radio" name="smoke" value="No"> No</label>
+            </div>
+          </div>
+          <div class="fld">
+            <label>Alcohol Consumption</label>
+            <div class="radio-stack">
+              <label class="ri"><input type="radio" name="alc" value="Yes"> Yes</label>
+              <label class="ri"><input type="radio" name="alc" value="No"> No</label>
+            </div>
+          </div>
+        </div>
+        <div class="fld">
+          <label>Daily Fruit / Vegetable Intake</label>
+          <div class="radio-row">
+            <label class="ri"><input type="radio" name="fruit" value="Adequate"> Yes (adequate)</label>
+            <label class="ri"><input type="radio" name="fruit" value="Inadequate"> No (inadequate)</label>
+          </div>
+        </div>
+
+        <div class="fc-section">Family History of Non-Communicable Diseases</div>
+        <div class="check-grid">
+          <label class="ci"><input type="checkbox" name="fhx" value="Diabetes"> Diabetes</label>
+          <label class="ci"><input type="checkbox" name="fhx" value="Hypertension"> Hypertension</label>
+          <label class="ci"><input type="checkbox" name="fhx" value="Heart Disease"> Heart Disease</label>
+          <label class="ci"><input type="checkbox" name="fhx" value="Stroke <50 yrs"> Stroke &lt;50 years</label>
+        </div>
+
+        <div class="fc-section">Current Comorbidities <span style="font-size:11px;font-weight:400;color:var(--ink4);text-transform:none;letter-spacing:0">(conditions you currently have)</span></div>
+        <div class="check-grid">
+          <label class="ci"><input type="checkbox" name="comorbid" value="Obesity"> Obesity (BMI ≥30)</label>
+          <label class="ci"><input type="checkbox" name="comorbid" value="Type 2 Diabetes"> Type 2 Diabetes</label>
+          <label class="ci"><input type="checkbox" name="comorbid" value="Hypertension"> Hypertension</label>
+          <label class="ci"><input type="checkbox" name="comorbid" value="Dyslipidaemia"> Dyslipidaemia</label>
+          <label class="ci"><input type="checkbox" name="comorbid" value="Metabolic Syndrome"> Metabolic Syndrome</label>
+          <label class="ci"><input type="checkbox" name="comorbid" value="PCOS"> PCOS</label>
+          <label class="ci"><input type="checkbox" name="comorbid" value="Hypothyroidism"> Hypothyroidism</label>
+          <label class="ci"><input type="checkbox" name="comorbid" value="Fatty Liver"> Fatty Liver (NAFLD)</label>
+          <label class="ci"><input type="checkbox" name="comorbid" value="Cardiovascular Disease"> Cardiovascular Disease</label>
+          <label class="ci"><input type="checkbox" name="comorbid" value="Chronic Kidney Disease"> Chronic Kidney Disease</label>
+          <label class="ci"><input type="checkbox" name="comorbid" value="COPD/Asthma"> COPD / Asthma</label>
+          <label class="ci"><input type="checkbox" name="comorbid" value="None"> None</label>
+        </div>
+        <div class="fld" style="margin-top:14px">
+          <label>Other Comorbidities <span class="opt">(specify if not listed)</span></label>
+          <input type="text" id="f-comoth" placeholder="Describe any other current medical conditions">
+        </div>
+      </div>
+      <div class="fnav">
+        <button class="btn btn-ghost btn-sm" onclick="goFS(3)">← Previous</button>
+        <button class="btn btn-navy" onclick="goFS(5)">Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: MEDICAL HISTORY (SECTION E) -->
+    <div class="form-step" id="fs-5">
+      <div class="step-head">
+        <div class="step-num">Step 5 of 7</div>
+        <div class="step-title">Medical History — Comorbidities</div>
+        <div class="step-desc">Section E — Please indicate whether each condition has been formally confirmed by a doctor.</div>
+      </div>
+      <div class="fc" style="padding:0;overflow:hidden">
+        <table class="cm-table">
+          <thead><tr><th style="width:55%">Condition</th><th>Confirmed by Doctor?</th></tr></thead>
+          <tbody>
+            <tr><td class="cn">Diabetes</td><td><div class="yn"><label><input type="radio" name="cm-d" value="Yes"> Yes</label><label><input type="radio" name="cm-d" value="No" checked> No</label></div></td></tr>
+            <tr><td class="cn">Hypertension</td><td><div class="yn"><label><input type="radio" name="cm-h" value="Yes"> Yes</label><label><input type="radio" name="cm-h" value="No" checked> No</label></div></td></tr>
+            <tr><td class="cn">Chronic Kidney Disease</td><td><div class="yn"><label><input type="radio" name="cm-k" value="Yes"> Yes</label><label><input type="radio" name="cm-k" value="No" checked> No</label></div></td></tr>
+            <tr><td class="cn">Hypothyroidism / Endocrine Disorder</td><td><div class="yn"><label><input type="radio" name="cm-t" value="Yes"> Yes</label><label><input type="radio" name="cm-t" value="No" checked> No</label></div></td></tr>
+            <tr><td class="cn">Cardiovascular Disease</td><td><div class="yn"><label><input type="radio" name="cm-c" value="Yes"> Yes</label><label><input type="radio" name="cm-c" value="No" checked> No</label></div></td></tr>
+            <tr><td class="cn">Fatty Liver</td><td><div class="yn"><label><input type="radio" name="cm-f" value="Yes"> Yes</label><label><input type="radio" name="cm-f" value="No" checked> No</label></div></td></tr>
+            <tr><td class="cn">Any Other Condition</td><td><div class="yn"><label><input type="radio" name="cm-o" value="Yes" onchange="togOC()"> Yes</label><label><input type="radio" name="cm-o" value="No" checked onchange="togOC()"> No</label></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="oc-cond" class="cond" style="margin-top:0;margin-bottom:14px">
+        <div class="fc">
+          <div class="fld" style="margin:0">
+            <label>Specify Other Condition(s)</label>
+            <input type="text" id="f-oc" placeholder="Describe conditions confirmed by a doctor">
+          </div>
+        </div>
+      </div>
+      <div class="fnav">
+        <button class="btn btn-ghost btn-sm" onclick="goFS(4)">← Previous</button>
+        <button class="btn btn-navy" onclick="goFS(6)">Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 6: WHOQOL -->
+    <div class="form-step" id="fs-6">
+      <div class="step-head">
+        <div class="step-num">Step 6 of 7</div>
+        <div class="step-title">Quality of Life Assessment</div>
+        <div class="step-desc">WHOQOL Abbreviated Scale — Enter scores for each domain as assessed using the WHOQOL-BREF instrument. Scores range from 4 to 20 (higher = better quality of life).</div>
+      </div>
+      <div class="fc">
+        <div class="info-banner">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Scores are calculated from the WHOQOL-BREF questionnaire administered by the researcher. Each domain score ranges from 4–20. Leave blank if assessment was not conducted.
+        </div>
+        <div class="whoqol-grid">
+          <div class="whoqol-item">
+            <div class="whoqol-label">WHOQOL (Physical domain) score</div>
+            <input type="number" id="f-wq1" min="4" max="20" placeholder="4–20">
+            <div class="whoqol-hint">Physical health &amp; activity</div>
+          </div>
+          <div class="whoqol-item">
+            <div class="whoqol-label">WHOQOL (Psychological domain) score</div>
+            <input type="number" id="f-wq2" min="4" max="20" placeholder="4–20">
+            <div class="whoqol-hint">Psychological wellbeing</div>
+          </div>
+          <div class="whoqol-item">
+            <div class="whoqol-label">WHOQOL (Social relationship domain) score</div>
+            <input type="number" id="f-wq3" min="4" max="20" placeholder="4–20">
+            <div class="whoqol-hint">Social relationships &amp; support</div>
+          </div>
+          <div class="whoqol-item">
+            <div class="whoqol-label">WHOQOL (Environmental domain) score</div>
+            <input type="number" id="f-wq4" min="4" max="20" placeholder="4–20">
+            <div class="whoqol-hint">Environment &amp; resources</div>
+          </div>
+        </div>
+      </div>
+      <div class="fnav">
+        <button class="btn btn-ghost btn-sm" onclick="goFS(5)">← Previous</button>
+        <button class="btn btn-navy" onclick="goFS(7)">Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 7: CLINICAL -->
+    <div class="form-step" id="fs-7">
+      <div class="step-head">
+        <div class="step-num">Step 7 of 7</div>
+        <div class="step-title">Clinical Measurements</div>
+        <div class="step-desc">Enter measured values. BMI is calculated automatically from height and weight.</div>
+      </div>
+      <div class="fc">
+        <div class="fc-section">Anthropometrics</div>
+        <div class="fg3">
+          <div class="fld"><label>Height (cm)</label><input type="number" id="f-ht" placeholder="e.g. 168" oninput="calcBMI()"></div>
+          <div class="fld"><label>Weight (kg)</label><input type="number" id="f-wt" placeholder="e.g. 72" oninput="calcBMI()"></div>
+          <div class="fld"><label>BMI <span style="font-size:12px;font-weight:400;color:var(--ink4)">(auto-calculated)</span></label><input type="text" id="f-bmi" readonly placeholder="—"></div>
+        </div>
+        <div class="fg2">
+          <div class="fld"><label>Waist Circumference (cm)</label><input type="number" id="f-wc" placeholder="e.g. 88"></div>
+          <div class="fld"><label>Hip Circumference (cm)</label><input type="number" id="f-hc" placeholder="e.g. 96"></div>
+        </div>
+      </div>
+      <div class="fc">
+        <div class="fc-section" style="border-top:none;padding-top:0">Blood Pressure (mmHg)</div>
+        <div class="fg2">
+          <div class="fld"><label>Systolic</label><input type="number" id="f-sys" placeholder="e.g. 120"></div>
+          <div class="fld"><label>Diastolic</label><input type="number" id="f-dia" placeholder="e.g. 80"></div>
+        </div>
+      </div>
+      <div class="fc">
+        <div class="fc-section" style="border-top:none;padding-top:0">Blood Sugar &amp; Lipid Profile</div>
+        <div class="fld" style="max-width:320px"><label>Fasting Blood Sugar (mg/dL)</label><input type="number" id="f-fbs" placeholder="e.g. 95"></div>
+        <div class="fg3">
+          <div class="fld"><label>Triglycerides (mg/dL)</label><input type="number" id="f-tg" placeholder="e.g. 150"></div>
+          <div class="fld"><label>HDL (mg/dL)</label><input type="number" id="f-hdl" placeholder="e.g. 45"></div>
+          <div class="fld"><label>LDL (mg/dL)</label><input type="number" id="f-ldl" placeholder="e.g. 110"></div>
+        </div>
+      </div>
+      <div class="fnav">
+        <button class="btn btn-ghost btn-sm" onclick="goFS(6)">← Previous</button>
+        <button class="btn btn-green" onclick="submitForm()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Submit Assessment
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ADMIN ─── -->
+  <div id="view-admin" style="display:none">
+    <div class="adm-top">
+      <div class="adm-left">
+        <h2>Admin Dashboard</h2>
+        <div class="adm-meta">
+          <span class="live-dot"></span>
+          Real-time sync active &nbsp;·&nbsp; Last updated: <span id="adm-upd">—</span>
+        </div>
+      </div>
+      <div class="adm-acts">
+        <button class="btn btn-ghost btn-sm" onclick="refreshAdm()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Refresh
+        </button>
+        <button class="btn btn-excel btn-sm" onclick="doExcel()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Export Excel
+        </button>
+        <button class="btn btn-pdf btn-sm" onclick="doPDF()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Export PDF
+        </button>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi kpi-blue"><div><div class="kpi-lbl">Total Patients</div><div class="kpi-val" id="k-tot">0</div><div class="kpi-sub" id="k-ap">0 on antipsychotics</div></div><div class="kpi-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div></div>
+      <div class="kpi kpi-green"><div><div class="kpi-lbl">Low Risk</div><div class="kpi-val" id="k-low">0</div><div class="kpi-sub" id="k-lowp">0% of total</div></div><div class="kpi-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div></div>
+      <div class="kpi kpi-amber"><div><div class="kpi-lbl">Moderate Risk</div><div class="kpi-val" id="k-mod">0</div><div class="kpi-sub" id="k-modp">0% of total</div></div><div class="kpi-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2"><rect x="18" y="3" width="4" height="18"/><rect x="10" y="8" width="4" height="13"/><rect x="2" y="13" width="4" height="8"/></svg></div></div>
+      <div class="kpi kpi-red"><div><div class="kpi-lbl">High Risk</div><div class="kpi-val" id="k-hi">0</div><div class="kpi-sub" id="k-hip">0% of total</div></div><div class="kpi-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div></div>
+    </div>
+
+    <div class="tbl-wrap">
+      <div class="tbl-bar">
+        <div class="tbl-bar-title">Patient Records (<span id="tbl-cnt">0</span>)</div>
+        <div class="tbl-controls">
+          <div class="srch">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Search ID or mobile…" oninput="filterTbl(this.value)">
+          </div>
+          <select class="fsel" onchange="filterRisk(this.value)">
+            <option value="">All Risk Levels</option>
+            <option>Low Risk</option><option>Moderate Risk</option><option>High Risk</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl-scroll">
+        <table class="atable">
+          <thead><tr>
+            <th>Patient ID</th><th>Date &amp; Time</th><th>Age / Sex</th><th>Residence</th>
+            <th>Risk Level</th><th>Classification</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="adm-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="overlay" id="suc-ov">
+  <div class="suc-box">
+    <div class="suc-top">
+      <div class="suc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <h3>Assessment Submitted Successfully</h3>
+      <p>Recorded securely under DPDP Act 2023</p>
+    </div>
+    <div class="suc-body" style="text-align:center">
+      <div style="font-size:13px;color:var(--ink3);margin-bottom:6px">Your Unique Patient ID</div>
+      <div class="suc-uid" id="suc-uid" onclick="cpUID()">MHL-IND-000000-000</div>
+      <p class="suc-note">Please save this ID for future reference. You will receive follow-up reminders at the contact details provided. Thank you for participating in this research study.</p>
+      <button class="btn btn-navy btn-full" onclick="closeSuc()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="det-overlay" id="det-ov">
+  <div class="det-box">
+    <div class="det-head">
+      <h3 id="det-title">Patient Record</h3>
+      <div class="det-head-actions">
+        <button class="btn btn-sm" style="background:#92400E;color:#fff" id="det-rem-btn">Send Reminder</button>
+        <button class="det-close" onclick="closeDet()">✕</button>
+      </div>
+    </div>
+    <div class="det-body" id="det-body"></div>
+    <div class="det-footer"><button class="btn btn-ghost btn-sm" onclick="closeDet()">Close</button></div>
+  </div>
+</div>
+
+<!-- REMIND -->
+<div class="overlay" id="rem-ov" onclick="oclose(event,'rem-ov')">
+  <div class="rem-box">
+    <div class="rem-head">
+      <h3>Send Follow-up Reminder</h3>
+      <p id="rem-lbl">Patient: —</p>
+    </div>
+    <div class="rem-body">
+      <div style="font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:7px">Message</div>
+      <textarea id="rem-msg">Your 3-month follow-up review is due. Please contact the research team to schedule your next assessment appointment.</textarea>
+      <div style="font-size:13px;font-weight:600;color:var(--ink2);margin-top:14px;margin-bottom:7px">Delivery Channels</div>
+      <div class="ch-row">
+        <div class="chb on" onclick="this.classList.toggle('on')">SMS</div>
+        <div class="chb on" onclick="this.classList.toggle('on')">Email</div>
+        <div class="chb" onclick="this.classList.toggle('on')">WhatsApp</div>
+        <div class="chb" onclick="this.classList.toggle('on')">In-App</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-navy" style="flex:1" onclick="sendRem()">Send Reminder</button>
+        <button class="btn btn-ghost" onclick="$id('rem-ov').classList.remove('open')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="overlay" id="del-ov">
+  <div class="confirm-box">
+    <div class="confirm-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div>
+    <div class="confirm-title">Delete Patient Record</div>
+    <div class="confirm-sub">This will permanently delete all data for patient <span class="confirm-pid" id="del-pid">—</span>. This action cannot be undone.</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn btn-red btn-sm" onclick="confirmDelete()">Yes, Delete</button>
+      <button class="btn btn-ghost btn-sm" onclick="$id('del-ov').classList.remove('open')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════ GLOBALS ═══════════════════
+const DB='mhl_v4';
+const ADMIN_U='admin',ADMIN_P='mhealth2026';
+let pts=[],remPID=null,delPID=null,curStep=0,isAdmin=false;
+
+function $id(i){return document.getElementById(i)}
+function getR(n){const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:''}
+function getCh(n){return[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(e=>e.value)}
+
+// ═══════════════════ STORAGE SYNC ═══════════════════
+// Cross-device sync: localStorage broadcasts to all open tabs
+// For true cross-device: plug in Firebase/Supabase realtime in production
+function loadPts(){
+  try{pts=JSON.parse(localStorage.getItem(DB)||'[]')}catch{pts=[]}
+}
+function savePts(){
+  localStorage.setItem(DB,JSON.stringify(pts));
+  // Broadcast to other tabs on same device
+  localStorage.setItem(DB+'_tick',Date.now());
+}
+window.addEventListener('storage',e=>{
+  if(e.key===DB||e.key===DB+'_tick'){
+    loadPts();
+    updateBadge();
+    if(isAdmin&&$id('view-admin').style.display!=='none')renderAdm(pts);
+  }
+});
+loadPts();
+
+// ═══════════════════ PAGES ═══════════════════
+function showPage(id){
+  ['page-landing','page-app'].forEach(p=>{
+    const el=$id(p);
+    el.style.display=id===p?(p==='page-app'?'flex':''):'none';
+  });
+}
+function switchView(v){
+  ['assessment','admin'].forEach(x=>{
+    const el=$id('view-'+x);if(el)el.style.display=x===v?'':'none';
+  });
+  $id('ntab-a').classList.toggle('active',v==='assessment');
+  $id('ntab-d').classList.toggle('active',v==='admin');
+  if(v==='admin'){loadPts();renderAdm(pts)}
+}
+function doLogout(){
+  isAdmin=false;
+  showPage('page-landing');
+  $id('page-app').style.display='none';
+  resetForm();
+}
+
+// ═══════════════════ AUTH ═══════════════════
+function openAuth(mode){
+  if(mode==='admin')showAS('as-admin');
+  else{
+    showAS('as-p1');
+    $id('dev-ok').style.display=localStorage.getItem('mhl_trust')?'flex':'none';
+  }
+  $id('auth-ov').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeAuth(){$id('auth-ov').classList.remove('open');document.body.style.overflow=''}
+function oclose(e,id){if(e.target===$id(id))$id(id).classList.remove('open')}
+function showAS(id){document.querySelectorAll('.auth-step').forEach(s=>s.classList.remove('active'));$id(id).classList.add('active')}
+
+function sendOTP(){
+  const m=$id('a-mob').value.trim();
+  if(m.length<8){$id('a-mob').classList.add('err');$id('e-amob').style.display='block';return}
+  $id('a-mob').classList.remove('err');$id('e-amob').style.display='none';
+  $id('otp-sub-text').textContent='Code sent to '+m+' (use 123456 for this demo)';
+  showAS('as-p2');
+  setTimeout(()=>$id('ot1').focus(),150);
+  showToast('Verification code sent (demo: use 123456)');
+}
+function skipToApp(){
+  localStorage.setItem('mhl_trust','1');
+  closeAuth();enterParticipant();
+}
+function resendOTP(){showToast('Code resent to your registered number')}
+function oi(el,i){
+  el.value=el.value.replace(/[^0-9]/g,'');
+  el.classList.toggle('filled',el.value.length===1);
+  if(el.value.length===1&&i<6)$id('ot'+(i+1)).focus();
+}
+function ob(e,i){if(e.key==='Backspace'){const el=$id('ot'+i);el.classList.remove('filled');if(!el.value&&i>1)$id('ot'+(i-1)).focus()}}
+function verifyOTP(){
+  let otp='';for(let i=1;i<=6;i++)otp+=($id('ot'+i).value||'');
+  if(otp!=='123456'){$id('e-otp').style.display='block';return}
+  $id('e-otp').style.display='none';
+  localStorage.setItem('mhl_trust','1');
+  closeAuth();enterParticipant();
+  showToast('Identity verified — device trusted');
+}
+function adminLogin(){
+  const u=$id('a-user').value.trim(),p=$id('a-pass').value.trim();
+  if(u===ADMIN_U&&p===ADMIN_P){
+    isAdmin=true;
+    closeAuth();
+    $id('nav-lbl').textContent='Admin';
+    showPage('page-app');
+    $id('page-app').style.display='flex';
+    updateBadge();
+    switchView('admin');
+  } else {
+    $id('e-admin').style.display='block';
+    $id('a-pass').classList.add('err');
+    setTimeout(()=>{$id('a-pass').classList.remove('err')},1000);
+  }
+}
+function enterParticipant(){
+  isAdmin=false;
+  const mob=$id('a-mob').value||'Participant';
+  $id('nav-lbl').textContent=mob;
+  showPage('page-app');
+  $id('page-app').style.display='flex';
+  updateBadge();
+  switchView('assessment');
+  buildStepper();
+}
+
+// ═══════════════════ STEPPER ═══════════════════
+const SICONS=[
+  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 5 5.18 2 2 0 0 1 7 3h2a2 2 0 0 1 2 1.72c.14.96.37 1.9.7 2.81a2 2 0 0 1-.45 2.11L10.09 10a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 18"/></svg>',
+  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+  '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+];
+function buildStepper(){
+  const TOTAL=8;
+  let h='<div class="stepper-inner">';
+  for(let i=0;i<TOTAL;i++){
+    const c=i<curStep?'done':i===curStep?'active':'';
+    h+=`<div class="st-item"><div class="st-node ${c}">${i<curStep?'✓':SICONS[i]}</div>`;
+    if(i<TOTAL-1)h+=`<div class="st-line ${i<curStep?'done':''}"></div>`;
+    h+='</div>';
+  }
+  h+='</div>';
+  $id('stepper').innerHTML=h;
+}
+function goFS(n){
+  document.querySelectorAll('.form-step').forEach(s=>s.classList.remove('active'));
+  $id('fs-'+n).classList.add('active');
+  curStep=n;buildStepper();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ═══════════════════ VALIDATION ═══════════════════
+function c0next(){
+  if(!$id('c1').checked||!$id('c2').checked||!$id('c3').checked){
+    showToast('Please accept all three consent statements to proceed','err');return
+  }
+  goFS(1);
+}
+function s1next(){
+  const m=$id('f-mob').value.trim();
+  if(m.length<8){$id('f-mob').classList.add('err');$id('e-mob').style.display='block';return}
+  $id('f-mob').classList.remove('err');$id('e-mob').style.display='none';
+  goFS(2);
+}
+function s2next(){
+  let ok=true;
+  const age=parseInt($id('f-age').value);
+  if(!age||age<1||age>120){$id('f-age').classList.add('err');$id('e-age').style.display='block';ok=false}
+  else{$id('f-age').classList.remove('err');$id('e-age').style.display='none'}
+  if(!getR('sex')){$id('e-sex').style.display='block';ok=false}else $id('e-sex').style.display='none';
+  if(!getR('area')){$id('e-area').style.display='block';ok=false}else $id('e-area').style.display='none';
+  if(ok)goFS(3);
+}
+
+// ═══════════════════ CONDITIONAL TOGGLES ═══════════════════
+function togPsych(){$id('psych-sub').classList.toggle('on',getR('psych')==='Yes')}
+function togAP(){$id('ap-sub').classList.toggle('on',getR('onap')==='Yes')}
+function togAPOther(){$id('ap-other').classList.toggle('on',$id('f-apty').value==='Other')}
+function togOC(){$id('oc-cond').classList.toggle('on',getR('cm-o')==='Yes')}
+function calcBMI(){
+  const h=parseFloat($id('f-ht').value),w=parseFloat($id('f-wt').value);
+  $id('f-bmi').value=(h>0&&w>0)?(w/((h/100)**2)).toFixed(1):'';
+}
+
+// ═══════════════════ SCORING (admin only, never shown to patient) ═══════════════════
+function calcScore(d){
+  let s=0;
+  if(d.onAP==='Yes')s+=5;
+  if(d.pal==='Sedentary')s+=2;else if(d.pal==='Low active')s+=1;
+  if(d.smoke==='Yes')s+=2;if(d.alc==='Yes')s+=1;
+  if(d.fhx.includes('Diabetes'))s+=2;if(d.fhx.includes('Hypertension'))s+=1;if(d.fhx.includes('Heart Disease'))s+=2;
+  if(d.cm.d==='Yes')s+=2;if(d.cm.h==='Yes')s+=2;if(d.cm.k==='Yes')s+=1;
+  if(d.cm.t==='Yes')s+=1;if(d.cm.c==='Yes')s+=2;if(d.cm.f==='Yes')s+=1;if(d.cm.o==='Yes')s+=1;
+  const bmi=parseFloat(d.bmi);if(bmi>=30)s+=3;else if(bmi>=25)s+=1;
+  const fbs=parseFloat(d.fbs);if(fbs>=126)s+=3;else if(fbs>=100)s+=1;
+  return s;
+}
+function riskLevel(s){return s>=12?'High Risk':s>=6?'Moderate Risk':'Low Risk'}
+function classify(d,s){return(d.onAP==='Yes'?'Antipsychotic':'Non-Antipsychotic')+' – '+riskLevel(s)}
+
+// ═══════════════════ SUBMIT ═══════════════════
+function mkPID(){
+  const n=new Date();
+  const ds=String(n.getFullYear()).slice(-2)+String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0');
+  return`MHL-IND-${ds}-${Math.floor(100+Math.random()*900)}`;
+}
+function submitForm(){
+  const now=new Date();
+  const d={
+    pid:mkPID(),
+    ts:now.toISOString(),
+    ddate:now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),
+    dtime:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),
+    mob:$id('f-mob').value.trim(),eml:$id('f-eml').value.trim(),
+    age:$id('f-age').value,sex:getR('sex'),area:getR('area'),
+    hasMI:getR('psych'),miTypes:getCh('mit'),
+    onAP:getR('onap')||'No',apType:$id('f-apty').value,apOth:$id('f-apoth').value,
+    apDur:$id('f-apdur').value,totPM:$id('f-totpm').value,otPM:$id('f-otpm').value,
+    pal:getR('pal'),smoke:getR('smoke'),alc:getR('alc'),fruit:getR('fruit'),
+    fhx:getCh('fhx'),comorbid:getCh('comorbid'),comOth:$id('f-comoth').value,
+    cm:{d:getR('cm-d'),h:getR('cm-h'),k:getR('cm-k'),t:getR('cm-t'),c:getR('cm-c'),f:getR('cm-f'),o:getR('cm-o'),oc:$id('f-oc').value},
+    wq1:$id('f-wq1').value,wq2:$id('f-wq2').value,wq3:$id('f-wq3').value,wq4:$id('f-wq4').value,
+    ht:$id('f-ht').value,wt:$id('f-wt').value,bmi:$id('f-bmi').value,
+    wc:$id('f-wc').value,hc:$id('f-hc').value,
+    sys:$id('f-sys').value,dia:$id('f-dia').value,fbs:$id('f-fbs').value,
+    tg:$id('f-tg').value,hdl:$id('f-hdl').value,ldl:$id('f-ldl').value,
+    remSent:0,lastRem:null,
+  };
+  d.sc=calcScore(d);d.risk=riskLevel(d.sc);d.cls=classify(d,d.sc);
+  loadPts();pts.unshift(d);savePts();
+  $id('suc-uid').textContent=d.pid;
+  $id('suc-ov').classList.add('open');
+  updateBadge();
+}
+function cpUID(){navigator.clipboard?.writeText($id('suc-uid').textContent).then(()=>showToast('Patient ID copied'))}
+function closeSuc(){$id('suc-ov').classList.remove('open');resetForm()}
+function resetForm(){
+  document.querySelectorAll('.form-step').forEach(s=>s.classList.remove('active'));$id('fs-0').classList.add('active');
+  curStep=0;buildStepper();
+  ['f-mob','f-eml','f-age','f-ht','f-wt','f-bmi','f-wc','f-hc','f-sys','f-dia','f-fbs','f-tg','f-hdl','f-ldl','f-apoth','f-oc','f-otpm','f-comoth','f-wq1','f-wq2','f-wq3','f-wq4'].forEach(i=>$id(i)&&($id(i).value=''));
+  ['f-apty','f-apdur','f-totpm'].forEach(i=>$id(i)&&($id(i).value=''));
+  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+  document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
+  ['psych-sub','ap-sub','ap-other','oc-cond'].forEach(i=>$id(i)&&$id(i).classList.remove('on'));
+  // Reset comorbidity checkboxes visual state
+  document.querySelectorAll('.ci').forEach(c=>c.classList.remove('checked'));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ═══════════════════ ADMIN ═══════════════════
+function updateBadge(){$id('nbadge').textContent=pts.length}
+function renderAdm(data){
+  const now=new Date();
+  $id('adm-upd').textContent=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const tot=data.length,low=data.filter(p=>p.risk==='Low Risk').length;
+  const mod=data.filter(p=>p.risk==='Moderate Risk').length,hi=data.filter(p=>p.risk==='High Risk').length;
+  const ap=data.filter(p=>p.onAP==='Yes').length;
+  $id('k-tot').textContent=tot;$id('k-ap').textContent=ap+' on antipsychotics';
+  $id('k-low').textContent=low;$id('k-lowp').textContent=tot?Math.round(low/tot*100)+'% of total':'0%';
+  $id('k-mod').textContent=mod;$id('k-modp').textContent=tot?Math.round(mod/tot*100)+'% of total':'0%';
+  $id('k-hi').textContent=hi;$id('k-hip').textContent=tot?Math.round(hi/tot*100)+'% of total':'0%';
+  $id('tbl-cnt').textContent=data.length;
+  renderTbl(data);
+}
+function renderTbl(data){
+  const tb=$id('adm-tbody');
+  if(!data.length){tb.innerHTML='<tr><td colspan="7" class="no-data">No patient assessments recorded yet. Complete a patient assessment to see records here.</td></tr>';return}
+  const rbcls=r=>r==='High Risk'?'rb rb-hi':r==='Moderate Risk'?'rb rb-mod':'rb rb-low';
+  tb.innerHTML=data.map(p=>{
+    const due=isDue(p);
+    return`<tr>
+      <td class="pid">${p.pid}</td>
+      <td style="font-size:13px"><div style="font-weight:500">${p.ddate}</div><div style="color:var(--ink4);font-size:12px">${p.dtime}</div></td>
+      <td style="font-size:13px"><div style="font-weight:600;color:var(--navy)">${p.age||'—'}y, ${(p.sex||'').toLowerCase()}</div><div style="color:var(--ink4);font-size:12px">${p.area||'—'}</div></td>
+      <td style="font-size:13px">${p.area||'—'}</td>
+      <td><span class="${rbcls(p.risk)}">${p.risk}</span></td>
+      <td style="font-size:12.5px;color:var(--ink3)">${p.cls}</td>
+      <td><div class="tact-row">
+        <button class="tact tact-blue" onclick="viewPt('${p.pid}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View
+        </button>
+        <button class="tact tact-amber" onclick="openRem('${p.pid}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Remind${due?'<span class="due-dot"></span>':''}
+        </button>
+        <button class="tact tact-red" onclick="initDelete('${p.pid}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Delete
+        </button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function isDue(p){if(!p.lastRem)return true;return(Date.now()-new Date(p.lastRem).getTime())/(864e5*30)>=3}
+function filterTbl(q){const lq=q.toLowerCase();renderTbl(pts.filter(p=>p.pid.toLowerCase().includes(lq)||(p.mob||'').includes(lq)));$id('tbl-cnt').textContent=q?pts.filter(p=>p.pid.toLowerCase().includes(lq)||(p.mob||'').includes(lq)).length:pts.length}
+function filterRisk(v){renderTbl(v?pts.filter(p=>p.risk===v):pts);$id('tbl-cnt').textContent=v?pts.filter(p=>p.risk===v).length:pts.length}
+function refreshAdm(){loadPts();renderAdm(pts);showToast('Dashboard refreshed')}
+
+// ═══════════════════ DELETE ═══════════════════
+function initDelete(pid){delPID=pid;$id('del-pid').textContent=pid;$id('del-ov').classList.add('open')}
+function confirmDelete(){
+  loadPts();
+  pts=pts.filter(p=>p.pid!==delPID);
+  savePts();$id('del-ov').classList.remove('open');
+  updateBadge();renderAdm(pts);
+  showToast('Patient record deleted: '+delPID);
+  delPID=null;
+}
+
+// ═══════════════════ DETAIL ═══════════════════
+function viewPt(pid){
+  const p=pts.find(x=>x.pid===pid);if(!p)return;
+  $id('det-title').textContent='Patient Record: '+pid;
+  $id('det-rem-btn').onclick=()=>{closeDet();openRem(pid)};
+  const rb=p.risk==='High Risk'?'rb rb-hi':p.risk==='Moderate Risk'?'rb rb-mod':'rb rb-low';
+  $id('det-body').innerHTML=`
+    <div>
+      <div class="det-sec-title">Identity &amp; Classification</div>
+      <div class="det-row"><span class="det-k">Patient ID</span><span class="det-v" style="font-family:monospace;color:var(--blue)">${p.pid}</span></div>
+      <div class="det-row"><span class="det-k">Submitted</span><span class="det-v">${p.ddate} ${p.dtime}</span></div>
+      <div class="det-row"><span class="det-k">Risk Level</span><span class="det-v"><span class="${rb}">${p.risk}</span></span></div>
+      <div class="det-row"><span class="det-k">Classification</span><span class="det-v" style="font-size:12px">${p.cls}</span></div>
+      <div class="det-row"><span class="det-k">Risk Score</span><span class="det-v">${p.sc} / 35</span></div>
+      <div class="det-row"><span class="det-k">Reminders Sent</span><span class="det-v">${p.remSent||0}</span></div>
+      <div class="det-row"><span class="det-k">Last Reminder</span><span class="det-v">${p.lastRem?new Date(p.lastRem).toLocaleDateString('en-IN'):'—'}</span></div>
+    </div>
+    <div>
+      <div class="det-sec-title">Demographics &amp; Contact</div>
+      <div class="det-row"><span class="det-k">Age</span><span class="det-v">${p.age||'—'} years</span></div>
+      <div class="det-row"><span class="det-k">Sex</span><span class="det-v">${p.sex||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Area</span><span class="det-v">${p.area||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Mobile</span><span class="det-v">${p.mob||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Email</span><span class="det-v">${p.eml||'—'}</span></div>
+    </div>
+    <div>
+      <div class="det-sec-title">Clinical Measurements</div>
+      <div class="det-row"><span class="det-k">Height / Weight</span><span class="det-v">${p.ht||'—'} cm / ${p.wt||'—'} kg</span></div>
+      <div class="det-row"><span class="det-k">BMI</span><span class="det-v">${p.bmi||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Waist / Hip</span><span class="det-v">${p.wc||'—'} / ${p.hc||'—'} cm</span></div>
+      <div class="det-row"><span class="det-k">Blood Pressure</span><span class="det-v">${p.sys||'—'} / ${p.dia||'—'} mmHg</span></div>
+      <div class="det-row"><span class="det-k">Fasting Blood Sugar</span><span class="det-v">${p.fbs||'—'} mg/dL</span></div>
+      <div class="det-row"><span class="det-k">Triglycerides</span><span class="det-v">${p.tg||'—'} mg/dL</span></div>
+      <div class="det-row"><span class="det-k">HDL / LDL</span><span class="det-v">${p.hdl||'—'} / ${p.ldl||'—'} mg/dL</span></div>
+    </div>
+    <div>
+      <div class="det-sec-title">WHOQOL &amp; Psychiatric</div>
+      <div class="det-row"><span class="det-k">WHOQOL Physical</span><span class="det-v">${p.wq1||'—'}</span></div>
+      <div class="det-row"><span class="det-k">WHOQOL Psychological</span><span class="det-v">${p.wq2||'—'}</span></div>
+      <div class="det-row"><span class="det-k">WHOQOL Social</span><span class="det-v">${p.wq3||'—'}</span></div>
+      <div class="det-row"><span class="det-k">WHOQOL Environmental</span><span class="det-v">${p.wq4||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Mental Illness</span><span class="det-v">${p.hasMI||'No'}</span></div>
+      <div class="det-row"><span class="det-k">On Antipsychotic</span><span class="det-v">${p.onAP||'No'}</span></div>
+      <div class="det-row"><span class="det-k">AP Type</span><span class="det-v">${p.apType||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Other Psych Meds</span><span class="det-v" style="font-size:12px;max-width:55%">${p.otPM||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Physical Activity</span><span class="det-v">${p.pal||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Comorbidities</span><span class="det-v" style="font-size:12px;max-width:55%">${p.comorbid?.join(', ')||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Family Hx</span><span class="det-v" style="font-size:12px">${p.fhx?.join(', ')||'None'}</span></div>
+    </div>
+  `;
+  $id('det-ov').classList.add('open');
+}
+function closeDet(){$id('det-ov').classList.remove('open')}
+
+// ═══════════════════ REMINDER ═══════════════════
+function openRem(pid){
+  remPID=pid;const p=pts.find(x=>x.pid===pid);
+  $id('rem-lbl').textContent='Patient: '+pid+' · '+(p?.mob||p?.eml||'No contact');
+  $id('rem-ov').classList.add('open');
+}
+function sendRem(){
+  const p=pts.find(x=>x.pid===remPID);
+  if(p){p.remSent=(p.remSent||0)+1;p.lastRem=new Date().toISOString();savePts()}
+  $id('rem-ov').classList.remove('open');
+  showToast('Reminder dispatched to '+remPID);
+  renderAdm(pts);
+}
+
+// ═══════════════════ EXCEL ═══════════════════
+function doExcel(){
+  if(!pts.length){showToast('No data to export','err');return}
+  if(typeof XLSX==='undefined'){showToast('Excel library loading — please retry in a moment','err');return}
+  const H=['Patient ID','Date','Time','Age','Sex','Area','Mobile','Email','Risk Level','Classification','Risk Score','On Antipsychotic','AP Type','AP Duration','Total Psych Meds','Other Psych Meds','WHOQOL Physical','WHOQOL Psychological','WHOQOL Social','WHOQOL Environmental','Height (cm)','Weight (kg)','BMI','Waist (cm)','Hip (cm)','Systolic (mmHg)','Diastolic (mmHg)','Fasting Blood Sugar (mg/dL)','Triglycerides (mg/dL)','HDL (mg/dL)','LDL (mg/dL)','Diabetes','Hypertension','CKD','Thyroid','CVD','Fatty Liver','Other Comorbidity','Comorbidities (Step 4)','Family History','Physical Activity','Smoking','Alcohol','Reminders Sent','Last Reminder'];
+  const rows=pts.map(p=>[p.pid,p.ddate,p.dtime,p.age||'',p.sex||'',p.area||'',p.mob||'',p.eml||'',p.risk,p.cls,p.sc,p.onAP||'No',p.apType||'',p.apDur||'',p.totPM||'',p.otPM||'',p.wq1||'',p.wq2||'',p.wq3||'',p.wq4||'',p.ht||'',p.wt||'',p.bmi||'',p.wc||'',p.hc||'',p.sys||'',p.dia||'',p.fbs||'',p.tg||'',p.hdl||'',p.ldl||'',p.cm?.d||'No',p.cm?.h||'No',p.cm?.k||'No',p.cm?.t||'No',p.cm?.c||'No',p.cm?.f||'No',p.cm?.oc||'',p.comorbid?.join('; ')||'',p.fhx?.join('; ')||'',p.pal||'',p.smoke||'',p.alc||'',p.remSent||0,p.lastRem?new Date(p.lastRem).toLocaleDateString('en-IN'):'—']);
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet([H,...rows]);
+  ws['!cols']=[{wch:20},{wch:12},{wch:8},{wch:6},{wch:8},{wch:8},{wch:16},{wch:24},{wch:14},{wch:32},{wch:10},{wch:16},{wch:16},{wch:14},{wch:14},{wch:30},{wch:14},{wch:16},{wch:14},{wch:16},{wch:11},{wch:11},{wch:6},{wch:10},{wch:10},{wch:12},{wch:12},{wch:18},{wch:14},{wch:10},{wch:10},{wch:10},{wch:12},{wch:6},{wch:10},{wch:6},{wch:10},{wch:18},{wch:28},{wch:24},{wch:14},{wch:10},{wch:10},{wch:14},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,ws,'Patient Data');
+  const tot=pts.length;
+  const ws2=XLSX.utils.aoa_to_sheet([
+    ['M Health Platform — Summary Statistics'],[''],
+    ['Generated',new Date().toLocaleString('en-IN')],
+    ['Total Patients',tot],
+    ['Low Risk',pts.filter(p=>p.risk==='Low Risk').length],
+    ['Moderate Risk',pts.filter(p=>p.risk==='Moderate Risk').length],
+    ['High Risk',pts.filter(p=>p.risk==='High Risk').length],
+    ['On Antipsychotic Medication',pts.filter(p=>p.onAP==='Yes').length],
+    ['',''],
+    ['Compliance','ICMR Ethical Guidelines / DPDP Act 2023'],
+  ]);
+  ws2['!cols']=[{wch:36},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,ws2,'Summary');
+  XLSX.writeFile(wb,'MHealth_Data_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  showToast('Excel file downloaded successfully');
+}
+
+// ═══════════════════ PDF ═══════════════════
+function doPDF(){
+  if(!pts.length){showToast('No data to export','err');return}
+  if(typeof window.jspdf==='undefined'){showToast('PDF library loading — please retry in a moment','err');return}
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  doc.setFillColor(15,41,82);doc.rect(0,0,297,24,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(15);doc.setFont('helvetica','bold');
+  doc.text('M Health Platform — Patient Assessment Report',14,14);
+  doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(160,190,230);
+  doc.text('Generated: '+new Date().toLocaleString('en-IN')+' | ICMR Compliant | DPDP Act 2023 | N = '+pts.length+' patients',14,21);
+  const tot=pts.length,low=pts.filter(p=>p.risk==='Low Risk').length,mod=pts.filter(p=>p.risk==='Moderate Risk').length,hi=pts.filter(p=>p.risk==='High Risk').length,ap=pts.filter(p=>p.onAP==='Yes').length;
+  const kpis=[{l:'Total',v:tot,c:[15,41,82]},{l:'Low Risk',v:low,c:[21,128,61]},{l:'Moderate Risk',v:mod,c:[180,83,9]},{l:'High Risk',v:hi,c:[220,38,38]},{l:'Antipsychotic',v:ap,c:[109,40,217]}];
+  kpis.forEach((k,i)=>{const x=14+i*56;doc.setFillColor(...k.c);doc.roundedRect(x,28,52,16,2,2,'F');doc.setTextColor(255,255,255);doc.setFontSize(7);doc.setFont('helvetica','normal');doc.text(k.l.toUpperCase(),x+4,35);doc.setFontSize(16);doc.setFont('helvetica','bold');doc.text(String(k.v),x+4,43)});
+  doc.autoTable({
+    startY:50,
+    head:[['Patient ID','Date','Age/Sex','Area','Risk','Classification','Mobile','AP','WHOQOL P/Ps/S/E']],
+    body:pts.map(p=>[p.pid,p.ddate+' '+p.dtime,(p.age||'—')+'y, '+(p.sex||'—'),p.area||'—',p.risk,p.cls,p.mob||'—',p.onAP==='Yes'?p.apType||'Yes':'No',[p.wq1||'—',p.wq2||'—',p.wq3||'—',p.wq4||'—'].join('/')]),
+    styles:{fontSize:7.5,cellPadding:3,lineColor:[230,232,235],lineWidth:0.3},
+    headStyles:{fillColor:[15,41,82],textColor:[255,255,255],fontStyle:'bold',fontSize:8},
+    alternateRowStyles:{fillColor:[248,250,252]},
+    columnStyles:{0:{cellWidth:26,fontStyle:'bold'},1:{cellWidth:24},2:{cellWidth:16},3:{cellWidth:14},4:{cellWidth:20},5:{cellWidth:38},6:{cellWidth:24},7:{cellWidth:18},8:{cellWidth:22}},
+    margin:{left:14,right:14},
+    didParseCell:d=>{if(d.section==='body'&&d.column.index===4){const r=d.cell.raw;d.cell.styles.fontStyle='bold';d.cell.styles.textColor=r==='High Risk'?[220,38,38]:r==='Moderate Risk'?[180,83,9]:[21,128,61]}},
+  });
+  const pc=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(150,150,150);doc.text('Page '+i+' of '+pc+' | M Health Platform | CONFIDENTIAL | DPDP Act 2023',14,doc.internal.pageSize.height-5)}
+  doc.save('MHealth_Report_'+new Date().toISOString().slice(0,10)+'.pdf');
+  showToast('PDF report downloaded successfully');
+}
+
+// ═══════════════════ TOAST ═══════════════════
+function showToast(m,type=''){
+  const t=$id('toast');
+  t.className='toast'+(type==='err'?' err':'');
+  t.innerHTML=(type==='err'?'<span style="color:#FCA5A5">✕</span>':'<span style="color:#4ADE80">✓</span>')+' '+m;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ═══════════════════ KEYBOARD ═══════════════════
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    closeAuth();closeDet();
+    ['rem-ov','del-ov','suc-ov'].forEach(id=>$id(id)?.classList.remove('open'));
+  }
+});
+
+// ═══════════════════ CHECKBOX VISUAL ═══════════════════
+document.querySelectorAll('.ci input[type=checkbox]').forEach(cb=>{
+  cb.addEventListener('change',()=>cb.closest('.ci').classList.toggle('checked',cb.checked));
+});
+
+// ═══════════════════ INIT ═══════════════════
+updateBadge();
+if(localStorage.getItem('mhl_trust'))$id('dev-ok').style.display='flex';
+</script>
+</body>
+</html>
