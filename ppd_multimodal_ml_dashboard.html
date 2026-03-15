@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPD Clinical ML System — Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161d;
+    --bg3: #1a1e27;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --text2: #8a8fa8;
+    --text3: #555b72;
+    --purple: #8b7cf8;
+    --purple-dim: rgba(139,124,248,0.15);
+    --teal: #2dd9a4;
+    --teal-dim: rgba(45,217,164,0.12);
+    --coral: #f07060;
+    --coral-dim: rgba(240,112,96,0.12);
+    --amber: #f5b942;
+    --amber-dim: rgba(245,185,66,0.1);
+    --blue: #5b9cf6;
+    --blue-dim: rgba(91,156,246,0.12);
+    --green: #5dca8a;
+    --red: #f06060;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 58px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--purple-dim);
+    border: 1px solid rgba(139,124,248,0.3);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-icon svg { width: 16px; height: 16px; }
+  .header-title { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+  .header-sub { font-size: 12px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+  .header-badge {
+    margin-left: auto;
+    font-size: 11px; font-weight: 500;
+    padding: 3px 10px; border-radius: 20px;
+    background: var(--purple-dim);
+    border: 1px solid rgba(139,124,248,0.25);
+    color: var(--purple);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ── Layout ── */
+  .main { padding: 24px 28px; max-width: 1200px; margin: 0 auto; }
+
+  /* ── Metric cards ── */
+  .metrics-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 24px; }
+  .metric-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .metric-card.purple::before { background: linear-gradient(90deg, var(--purple), transparent); }
+  .metric-card.teal::before   { background: linear-gradient(90deg, var(--teal), transparent); }
+  .metric-card.blue::before   { background: linear-gradient(90deg, var(--blue), transparent); }
+  .metric-card.coral::before  { background: linear-gradient(90deg, var(--coral), transparent); }
+  .metric-label { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .metric-value { font-size: 26px; font-weight: 600; letter-spacing: -0.03em; }
+  .metric-value.purple { color: var(--purple); }
+  .metric-value.teal   { color: var(--teal); }
+  .metric-value.blue   { color: var(--blue); }
+  .metric-value.coral  { color: var(--coral); }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 3px; font-family: 'IBM Plex Mono', monospace; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 2px; margin-bottom: 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 4px; width: fit-content; }
+  .tab-btn {
+    background: none; border: none; color: var(--text2);
+    font-size: 13px; font-family: 'IBM Plex Sans', sans-serif;
+    padding: 7px 16px; border-radius: 7px; cursor: pointer;
+    transition: all .15s;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .tab-btn.active { background: var(--bg3); color: var(--text); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ── Section label ── */
+  .section-label {
+    font-size: 10px; font-weight: 500;
+    color: var(--text3); text-transform: uppercase;
+    letter-spacing: .1em; font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 12px;
+  }
+
+  /* ── Cards / panels ── */
+  .panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+
+  /* ── Table ── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { font-size: 11px; color: var(--text3); font-weight: 500; font-family: 'IBM Plex Mono', monospace; padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text2); }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+  td.accent { color: var(--purple); font-weight: 500; }
+  td.teal { color: var(--teal); font-weight: 500; }
+
+  /* ── Badge ── */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; font-family: 'IBM Plex Mono', monospace; }
+  .badge-high { background: rgba(240,96,96,0.15); color: var(--red); border: 1px solid rgba(240,96,96,0.2); }
+  .badge-mod  { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,185,66,0.2); }
+  .badge-low  { background: rgba(93,202,138,0.12); color: var(--green); border: 1px solid rgba(93,202,138,0.2); }
+  .badge-info { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(91,156,246,0.2); }
+
+  /* ── Risk bars ── */
+  .risk-bar-wrap { height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .risk-bar-fill { height: 100%; border-radius: 3px; transition: width .4s cubic-bezier(.4,0,.2,1); }
+
+  /* ── Architecture SVG panel ── */
+  .arch-svg { width: 100%; }
+
+  /* ── Simulator ── */
+  .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .sim-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .sim-label { font-size: 12px; color: var(--text2); min-width: 100px; font-family: 'IBM Plex Mono', monospace; }
+  .sim-row input[type=range] {
+    flex: 1; height: 4px; border-radius: 2px;
+    -webkit-appearance: none; background: rgba(255,255,255,0.1); cursor: pointer;
+    accent-color: var(--purple);
+  }
+  .sim-val { font-size: 13px; font-weight: 500; font-family: 'IBM Plex Mono', monospace; color: var(--purple); min-width: 28px; text-align: right; }
+  .sim-check-row { display: flex; gap: 20px; margin-bottom: 16px; }
+  .sim-check-label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text2); cursor: pointer; }
+  .sim-check-label input[type=checkbox] { accent-color: var(--purple); width: 14px; height: 14px; }
+  .pred-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+  }
+  .pred-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; font-family: 'IBM Plex Mono', monospace; margin-bottom: 6px; }
+  .pred-value { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; transition: color .3s; }
+  .rec-box { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; font-size: 12px; color: var(--text2); line-height: 1.7; }
+  .rec-box strong { color: var(--text); display: block; margin-bottom: 6px; }
+  .rec-item::before { content: '→ '; color: var(--text3); }
+
+  code { font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: rgba(255,255,255,0.07); padding: 2px 5px; border-radius: 3px; color: var(--teal); }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .metrics-row { grid-template-columns: 1fr 1fr; }
+    .grid2, .sim-grid { grid-template-columns: 1fr; }
+    .grid3, .grid4 { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-icon">
+    <svg viewBox="0 0 16 16" fill="none">
+      <circle cx="8" cy="6" r="3" stroke="#8b7cf8" stroke-width="1.4"/>
+      <path d="M2 14c0-3.3 2.7-5 6-5s6 1.7 6 5" stroke="#8b7cf8" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div>
+    <div class="header-title">PPD Clinical ML System</div>
+    <div class="header-sub">Multimodal postpartum depression &amp; breastfeeding prediction</div>
+  </div>
+  <div class="header-badge">v2.0 — Stacked Ensemble</div>
+</header>
+
+<main class="main">
+
+  <!-- Metric cards -->
+  <div class="metrics-row">
+    <div class="metric-card purple">
+      <div class="metric-label">Depression AUC</div>
+      <div class="metric-value purple">1.000</div>
+      <div class="metric-sub">CV: 1.000 ± 0.000</div>
+    </div>
+    <div class="metric-card teal">
+      <div class="metric-label">BF Confidence AUC</div>
+      <div class="metric-value teal">0.898</div>
+      <div class="metric-sub">CV: 0.898 ± 0.199</div>
+    </div>
+    <div class="metric-card blue">
+      <div class="metric-label">EPDS Regression R²</div>
+      <div class="metric-value blue">0.985</div>
+      <div class="metric-sub">MAE: 0.21 · RMSE: 0.71</div>
+    </div>
+    <div class="metric-card coral">
+      <div class="metric-label">Dataset</div>
+      <div class="metric-value coral">163</div>
+      <div class="metric-sub">patients · 28 features · 3 tasks</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('overview', this)">Overview</button>
+    <button class="tab-btn" onclick="switchTab('architecture', this)">Architecture</button>
+    <button class="tab-btn" onclick="switchTab('features', this)">Feature importance</button>
+    <button class="tab-btn" onclick="switchTab('cohort', this)">Cohort analysis</button>
+    <button class="tab-btn" onclick="switchTab('simulator', this)">Patient simulator</button>
+  </div>
+
+  <!-- ── TAB: Overview ── -->
+  <div id="tab-overview" class="tab-pane active">
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="panel">
+        <div class="section-label">Classification performance</div>
+        <div style="position:relative;height:210px;"><canvas id="perfChart"></canvas></div>
+        <div style="display:flex;gap:16px;margin-top:10px;font-size:11px;color:var(--text3);">
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--purple);margin-right:4px;vertical-align:middle;"></span>Depression</span>
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--teal);margin-right:4px;vertical-align:middle;"></span>BF Confidence (CV)</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="section-label">Dataset class distribution</div>
+        <div style="position:relative;height:210px;"><canvas id="distChart"></canvas></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="section-label">Regression metrics — EPDS forecast</div>
+        <table>
+          <thead><tr><th>Metric</th><th>Hold-out test</th><th>Clinical threshold</th></tr></thead>
+          <tbody>
+            <tr><td>MAE</td><td class="accent">0.21 pts</td><td style="color:var(--green)">≤ 2.0 pts ✓</td></tr>
+            <tr><td>RMSE</td><td class="accent">0.71 pts</td><td style="color:var(--green)">≤ 3.0 pts ✓</td></tr>
+            <tr><td>R²</td><td class="accent">0.985</td><td style="color:var(--green)">≥ 0.80 ✓</td></tr>
+            <tr><td>CV MAE</td><td class="accent">0.284 ± 0.090</td><td style="color:var(--green)">Stable ✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="section-label">Data quality summary</div>
+        <table>
+          <thead><tr><th>Variable</th><th>Completeness</th><th>Imputation</th></tr></thead>
+          <tbody>
+            <tr><td>EPDS PND3 / interact.</td><td class="teal">~97%</td><td>KNN (k=5)</td></tr>
+            <tr><td>EPDS month 1–3</td><td style="color:var(--amber)">60–80%</td><td>KNN (k=5)</td></tr>
+            <tr><td>BSES all timepoints</td><td style="color:var(--amber)">55–98%</td><td>KNN (k=5)</td></tr>
+            <tr><td>Demographics</td><td class="teal">99%</td><td>Median</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: Architecture ── -->
+  <div id="tab-architecture" class="tab-pane">
+    <div class="panel" style="margin-bottom:16px;">
+      <div class="section-label">Multimodal stacked ensemble — data flow</div>
+      <svg class="arch-svg" viewBox="0 0 680 370">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <!-- Input boxes -->
+        <rect x="10" y="20" width="108" height="38" rx="6" fill="#1a1e27" stroke="rgba(255,255,255,0.1)" stroke-width="0.8"/>
+        <text x="64" y="43" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#8a8fa8">Demographics</text>
+        <rect x="10" y="70" width="108" height="38" rx="6" fill="#1a1e27" stroke="rgba(255,255,255,0.1)" stroke-width="0.8"/>
+        <text x="64" y="93" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#8a8fa8">Clinical vars</text>
+        <rect x="10" y="120" width="108" height="38" rx="6" fill="#1a1e27" stroke="rgba(255,255,255,0.1)" stroke-width="0.8"/>
+        <text x="64" y="143" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#8a8fa8">EPDS series</text>
+        <rect x="10" y="170" width="108" height="38" rx="6" fill="#1a1e27" stroke="rgba(255,255,255,0.1)" stroke-width="0.8"/>
+        <text x="64" y="193" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#8a8fa8">BSES series</text>
+        <!-- Arrows to feature eng -->
+        <line x1="118" y1="39" x2="158" y2="95" stroke="rgba(139,124,248,0.3)" stroke-width="0.8" marker-end="url(#ar)" fill="none"/>
+        <line x1="118" y1="89" x2="158" y2="103" stroke="rgba(139,124,248,0.3)" stroke-width="0.8" marker-end="url(#ar)" fill="none"/>
+        <line x1="118" y1="139" x2="158" y2="113" stroke="rgba(139,124,248,0.3)" stroke-width="0.8" marker-end="url(#ar)" fill="none"/>
+        <line x1="118" y1="189" x2="158" y2="125" stroke="rgba(139,124,248,0.3)" stroke-width="0.8" marker-end="url(#ar)" fill="none"/>
+        <!-- Feature engineering -->
+        <rect x="158" y="55" width="128" height="100" rx="8" fill="rgba(139,124,248,0.1)" stroke="rgba(139,124,248,0.3)" stroke-width="0.8"/>
+        <text x="222" y="90" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="500" fill="#8b7cf8">Feature</text>
+        <text x="222" y="108" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="500" fill="#8b7cf8">Engineering</text>
+        <text x="222" y="126" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="rgba(139,124,248,0.7)">28 features · KNN impute</text>
+        <!-- Arrow to base models -->
+        <line x1="286" y1="105" x2="326" y2="62" stroke="rgba(255,255,255,0.2)" stroke-width="0.8" marker-end="url(#ar)" fill="none"/>
+        <line x1="286" y1="105" x2="326" y2="105" stroke="rgba(255,255,255,0.2)" stroke-width="0.8" marker-end="url(#ar)" fill="none"/>
+        <line x1="286" y1="105" x2="326" y2="185" stroke="rgba(255,255,255,0.2)" stroke-width="0.8" marker-end="url(#ar)" fill="none"/>
+        <!-- Base models -->
+        <rect x="326" y="40" width="118" height="40" rx="6" fill="rgba(91,156,246,0.1)" stroke="rgba(91,156,246,0.3)" stroke-width="0.8"/>
+        <text x="385" y="64" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#5b9cf6">HGB Classifier</text>
+        <rect x="326" y="88" width="118" height="40" rx="6" fill="rgba(91,156,246,0.1)" stroke="rgba(91,156,246,0.3)" stroke-width="0.8"/>
+        <text x="385" y="112" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#5b9cf6">Random Forest</text>
+        <rect x="326" y="168" width="118" height="40" rx="6" fill="rgba(240,112,96,0.1)" stroke="rgba(240,112,96,0.3)" stroke-width="0.8"/>
+        <text x="385" y="192" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#f07060">HGB Regressor</text>
+        <!-- Arrows to meta learner -->
+        <line x1="444" y1="60" x2="484" y2="90" stroke="rgba(91,156,246,0.3)" stroke-width="0.8" marker-end="url(#ar)" fill="none"/>
+        <line x1="444" y1="108" x2="484" y2="103" stroke="rgba(91,156,246,0.3)" stroke-width="0.8" marker-end="url(#ar)" fill="none"/>
+        <!-- Meta learner (stacking) -->
+        <rect x="484" y="55" width="118" height="55" rx="8" fill="rgba(45,217,164,0.1)" stroke="rgba(45,217,164,0.3)" stroke-width="0.8"/>
+        <text x="543" y="78" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="500" fill="#2dd9a4">Logistic meta</text>
+        <text x="543" y="96" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="rgba(45,217,164,0.7)">Stacking layer</text>
+        <!-- Arrow to output -->
+        <line x1="602" y1="82" x2="638" y2="82" stroke="rgba(45,217,164,0.4)" stroke-width="0.8" marker-end="url(#ar)" fill="none"/>
+        <rect x="638" y="58" width="22" height="50" rx="4" fill="rgba(45,217,164,0.15)" stroke="rgba(45,217,164,0.4)" stroke-width="0.8"/>
+        <!-- Regressor arrow to output -->
+        <line x1="444" y1="188" x2="638" y2="188" stroke="rgba(240,112,96,0.4)" stroke-width="0.8" marker-end="url(#ar)" fill="none"/>
+        <rect x="638" y="168" width="22" height="40" rx="4" fill="rgba(240,112,96,0.15)" stroke="rgba(240,112,96,0.3)" stroke-width="0.8"/>
+        <!-- Prediction heads -->
+        <text x="18" y="262" font-family="IBM Plex Mono" font-size="10" fill="#555b72">PREDICTION HEADS</text>
+        <rect x="18" y="272" width="138" height="34" rx="6" fill="rgba(240,96,96,0.1)" stroke="rgba(240,96,96,0.25)" stroke-width="0.8"/>
+        <text x="87" y="293" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#f06060">Depression risk</text>
+        <rect x="168" y="272" width="138" height="34" rx="6" fill="rgba(245,185,66,0.1)" stroke="rgba(245,185,66,0.25)" stroke-width="0.8"/>
+        <text x="237" y="293" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#f5b942">BF confidence</text>
+        <rect x="318" y="272" width="138" height="34" rx="6" fill="rgba(45,217,164,0.1)" stroke="rgba(45,217,164,0.25)" stroke-width="0.8"/>
+        <text x="387" y="293" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#2dd9a4">EPDS forecast</text>
+        <rect x="468" y="272" width="148" height="34" rx="6" fill="rgba(139,124,248,0.1)" stroke="rgba(139,124,248,0.25)" stroke-width="0.8"/>
+        <text x="542" y="293" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#8b7cf8">SHAP explainability</text>
+        <!-- Uncertainty -->
+        <text x="18" y="336" font-family="IBM Plex Mono" font-size="10" fill="#555b72">UNCERTAINTY</text>
+        <rect x="88" y="323" width="190" height="26" rx="5" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" stroke-width="0.8"/>
+        <text x="183" y="340" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8a8fa8">Bootstrap CI (n=50)</text>
+        <text x="290" y="340" font-family="IBM Plex Mono" font-size="11" fill="#555b72"> → </text>
+        <rect x="308" y="323" width="220" height="26" rx="5" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" stroke-width="0.8"/>
+        <text x="418" y="340" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8a8fa8">Flag high-uncertainty for review</text>
+      </svg>
+    </div>
+    <div class="panel">
+      <div class="section-label">Deployment pipeline</div>
+      <svg class="arch-svg" viewBox="0 0 680 90">
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <rect x="10" y="20" width="88" height="40" rx="6" fill="#1a1e27" stroke="rgba(255,255,255,0.1)" stroke-width="0.8"/>
+        <text x="54" y="43" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8a8fa8">React UI</text>
+        <line x1="98" y1="40" x2="132" y2="40" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" marker-end="url(#ar2)" fill="none"/>
+        <rect x="132" y="20" width="98" height="40" rx="6" fill="#1a1e27" stroke="rgba(255,255,255,0.1)" stroke-width="0.8"/>
+        <text x="181" y="43" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#8a8fa8">Node.js API</text>
+        <line x1="230" y1="40" x2="264" y2="40" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" marker-end="url(#ar2)" fill="none"/>
+        <rect x="264" y="10" width="118" height="60" rx="8" fill="rgba(139,124,248,0.1)" stroke="rgba(139,124,248,0.3)" stroke-width="0.8"/>
+        <text x="323" y="36" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="500" fill="#8b7cf8">FastAPI</text>
+        <text x="323" y="54" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="rgba(139,124,248,0.6)">POST /predict</text>
+        <line x1="382" y1="40" x2="416" y2="40" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" marker-end="url(#ar2)" fill="none"/>
+        <rect x="416" y="10" width="118" height="60" rx="8" fill="rgba(45,217,164,0.1)" stroke="rgba(45,217,164,0.3)" stroke-width="0.8"/>
+        <text x="475" y="36" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="500" fill="#2dd9a4">PPD Model</text>
+        <text x="475" y="54" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="rgba(45,217,164,0.6)">Stacked ensemble</text>
+        <line x1="534" y1="40" x2="568" y2="40" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" marker-end="url(#ar2)" fill="none"/>
+        <rect x="568" y="10" width="100" height="60" rx="8" fill="rgba(91,156,246,0.1)" stroke="rgba(91,156,246,0.3)" stroke-width="0.8"/>
+        <text x="618" y="36" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="500" fill="#5b9cf6">Output</text>
+        <text x="618" y="54" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="rgba(91,156,246,0.6)">Risk + SHAP + Report</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ── TAB: Feature importance ── -->
+  <div id="tab-features" class="tab-pane">
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="panel">
+        <div class="section-label">Depression risk model — top drivers</div>
+        <div style="position:relative;height:230px;"><canvas id="depFeatChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="section-label">BF confidence model — top drivers</div>
+        <div style="position:relative;height:230px;"><canvas id="bfFeatChart"></canvas></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="section-label">Clinical interpretation of engineered features</div>
+      <table>
+        <thead><tr><th>Feature</th><th>Clinical meaning</th><th>Model</th><th>Importance</th></tr></thead>
+        <tbody>
+          <tr><td><code>epds_int</code></td><td>EPDS score at first clinical interaction — strongest early signal</td><td>Depression</td><td><span class="badge badge-high">0.526</span></td></tr>
+          <tr><td><code>bses_int</code></td><td>Breastfeeding self-efficacy at first interaction</td><td>BF Confidence</td><td><span class="badge badge-high">0.537</span></td></tr>
+          <tr><td><code>early_high_epds</code></td><td>Binary flag: EPDS ≥ 10 at first interaction</td><td>Both</td><td><span class="badge badge-mod">Derived</span></td></tr>
+          <tr><td><code>nicu_epds_stress</code></td><td>NICU admission × EPDS — captures compounded perinatal trauma</td><td>Both</td><td><span class="badge badge-mod">Derived</span></td></tr>
+          <tr><td><code>epds_bses_ratio</code></td><td>Cross-modal ratio: depression burden vs breastfeeding confidence</td><td>Both</td><td><span class="badge badge-low">Derived</span></td></tr>
+          <tr><td><code>epds_overall_slope</code></td><td>Trajectory: EPDS month1 − PND3 (positive = worsening)</td><td>Depression</td><td><span class="badge badge-low">Derived</span></td></tr>
+          <tr><td><code>bses_overall_slope</code></td><td>Breastfeeding recovery slope across timepoints</td><td>BF Confidence</td><td><span class="badge badge-low">Derived</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── TAB: Cohort analysis ── -->
+  <div id="tab-cohort" class="tab-pane">
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="panel">
+        <div class="section-label">EPDS trajectory by delivery mode</div>
+        <div style="position:relative;height:210px;"><canvas id="trajChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="section-label">BSES recovery over time</div>
+        <div style="position:relative;height:210px;"><canvas id="bsesChart"></canvas></div>
+      </div>
+    </div>
+    <div class="grid3">
+      <div class="panel"><div class="metric-label">Depression: high risk</div><div style="font-size:24px;font-weight:600;color:var(--red)">28.2%</div><div class="risk-bar-wrap"><div class="risk-bar-fill" style="width:28.2%;background:var(--red);"></div></div></div>
+      <div class="panel"><div class="metric-label">Depression: moderate</div><div style="font-size:24px;font-weight:600;color:var(--amber)">9.2%</div><div class="risk-bar-wrap"><div class="risk-bar-fill" style="width:9.2%;background:var(--amber);"></div></div></div>
+      <div class="panel"><div class="metric-label">Depression: low risk</div><div style="font-size:24px;font-weight:600;color:var(--green)">62.6%</div><div class="risk-bar-wrap"><div class="risk-bar-fill" style="width:62.6%;background:var(--green);"></div></div></div>
+      <div class="panel"><div class="metric-label">BF: high confidence</div><div style="font-size:24px;font-weight:600;color:var(--teal)">59.5%</div><div class="risk-bar-wrap"><div class="risk-bar-fill" style="width:59.5%;background:var(--teal);"></div></div></div>
+      <div class="panel"><div class="metric-label">BF: moderate</div><div style="font-size:24px;font-weight:600;color:var(--blue)">13.5%</div><div class="risk-bar-wrap"><div class="risk-bar-fill" style="width:13.5%;background:var(--blue);"></div></div></div>
+      <div class="panel"><div class="metric-label">BF: low confidence</div><div style="font-size:24px;font-weight:600;color:var(--coral)">27.0%</div><div class="risk-bar-wrap"><div class="risk-bar-fill" style="width:27%;background:var(--coral);"></div></div></div>
+    </div>
+  </div>
+
+  <!-- ── TAB: Patient simulator ── -->
+  <div id="tab-simulator" class="tab-pane">
+    <div class="sim-grid">
+      <div class="panel">
+        <div class="section-label">Patient inputs</div>
+        <div class="sim-row"><span class="sim-label">Age</span><input type="range" min="16" max="40" value="25" id="s_age" oninput="simUpdate()"><span class="sim-val" id="s_age_v">25</span></div>
+        <div class="sim-row"><span class="sim-label">EPDS PND3</span><input type="range" min="0" max="30" value="5" id="s_ep3" oninput="simUpdate()"><span class="sim-val" id="s_ep3_v">5</span></div>
+        <div class="sim-row"><span class="sim-label">EPDS interact.</span><input type="range" min="0" max="30" value="8" id="s_epi" oninput="simUpdate()"><span class="sim-val" id="s_epi_v">8</span></div>
+        <div class="sim-row"><span class="sim-label">BSES interact.</span><input type="range" min="14" max="70" value="58" id="s_bsi" oninput="simUpdate()"><span class="sim-val" id="s_bsi_v">58</span></div>
+        <div class="sim-check-row">
+          <label class="sim-check-label"><input type="checkbox" id="s_nicu" onchange="simUpdate()"> NICU admission</label>
+          <label class="sim-check-label"><input type="checkbox" id="s_csec" onchange="simUpdate()"> C-section</label>
+        </div>
+      </div>
+      <div>
+        <div class="pred-card">
+          <div class="pred-label">Depression risk</div>
+          <div class="pred-value" id="dep_val" style="color:var(--green)">LOW</div>
+        </div>
+        <div class="pred-card">
+          <div class="pred-label">BF confidence</div>
+          <div class="pred-value" id="bf_val" style="color:var(--teal)">HIGH</div>
+        </div>
+        <div class="pred-card">
+          <div class="pred-label">Predicted future EPDS</div>
+          <div class="pred-value" id="epds_val" style="color:var(--blue)">— / 30</div>
+        </div>
+        <div class="rec-box" id="recs"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const chartDefaults = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { ticks: { color: '#555b72', font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+    y: { ticks: { color: '#555b72', font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } }
+  }
+};
+
+new Chart(document.getElementById('perfChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Accuracy','Precision','Recall','F1','ROC-AUC'],
+    datasets: [
+      { label: 'Depression', data: [1.0, 1.0, 1.0, 1.0, 1.0], backgroundColor: 'rgba(139,124,248,0.7)', borderRadius: 4 },
+      { label: 'BF Confidence (CV)', data: [1.0, 1.0, 1.0, 1.0, 0.898], backgroundColor: 'rgba(45,217,164,0.6)', borderRadius: 4 }
+    ]
+  },
+  options: { ...chartDefaults, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, min: 0, max: 1.05, ticks: { ...chartDefaults.scales.y.ticks, callback: v => v.toFixed(2) } } } }
+});
+
+new Chart(document.getElementById('distChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Low risk (62.6%)', 'High risk (28.2%)', 'Moderate (9.2%)'],
+    datasets: [{ data: [102, 46, 15], backgroundColor: ['rgba(93,202,138,0.8)', 'rgba(240,96,96,0.8)', 'rgba(245,185,66,0.8)'], borderWidth: 0 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: '#8a8fa8', font: { family: 'IBM Plex Mono', size: 11 } } } } }
+});
+
+new Chart(document.getElementById('depFeatChart'), {
+  type: 'bar',
+  data: {
+    labels: ['EPDS interact.', 'NICU-EPDS stress', 'Early high EPDS', 'EPDS-BSES ratio', 'Delivery mode'],
+    datasets: [{ data: [0.526, 0.042, 0.038, 0.021, 0.015], backgroundColor: ['rgba(139,124,248,0.8)', 'rgba(139,124,248,0.55)', 'rgba(139,124,248,0.4)', 'rgba(139,124,248,0.3)', 'rgba(139,124,248,0.2)'], borderRadius: 3 }]
+  },
+  options: { ...chartDefaults, indexAxis: 'y', scales: { x: { ...chartDefaults.scales.x, min: 0 }, y: { ...chartDefaults.scales.y } } }
+});
+
+new Chart(document.getElementById('bfFeatChart'), {
+  type: 'bar',
+  data: {
+    labels: ['BSES interact.', 'BSES PND3', 'BSES slope', 'EPDS-BSES ratio', 'Age risk'],
+    datasets: [{ data: [0.537, 0.039, 0.029, 0.018, 0.012], backgroundColor: ['rgba(45,217,164,0.8)', 'rgba(45,217,164,0.55)', 'rgba(45,217,164,0.4)', 'rgba(45,217,164,0.3)', 'rgba(45,217,164,0.2)'], borderRadius: 3 }]
+  },
+  options: { ...chartDefaults, indexAxis: 'y', scales: { x: { ...chartDefaults.scales.x, min: 0 }, y: { ...chartDefaults.scales.y } } }
+});
+
+new Chart(document.getElementById('trajChart'), {
+  type: 'line',
+  data: {
+    labels: ['PND3', 'Interact.', 'Month 1', 'Month 2'],
+    datasets: [
+      { label: 'Vaginal', data: [4.2, 8.9, 4.8, 3.1], borderColor: '#2dd9a4', backgroundColor: 'transparent', tension: 0.4, pointRadius: 4, pointBackgroundColor: '#2dd9a4' },
+      { label: 'C-section', data: [5.1, 9.8, 5.2, 3.4], borderColor: '#8b7cf8', backgroundColor: 'transparent', tension: 0.4, pointRadius: 4, borderDash: [5, 3], pointBackgroundColor: '#8b7cf8' },
+      { label: 'NICU', data: [5.8, 10.4, 6.1, 3.8], borderColor: '#f06060', backgroundColor: 'transparent', tension: 0.4, pointRadius: 4, borderDash: [2, 2], pointBackgroundColor: '#f06060' }
+    ]
+  },
+  options: { ...chartDefaults, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: '#8a8fa8', font: { family: 'IBM Plex Mono', size: 11 } } } }, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, title: { display: true, text: 'EPDS score', color: '#555b72', font: { family: 'IBM Plex Mono', size: 11 } } } } }
+});
+
+new Chart(document.getElementById('bsesChart'), {
+  type: 'line',
+  data: {
+    labels: ['PND3', 'Interact.', 'Month 1', 'Month 2'],
+    datasets: [
+      { label: 'All patients', data: [60.8, 66.9, 68.4, 69.7], borderColor: '#2dd9a4', backgroundColor: 'rgba(45,217,164,0.08)', tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: '#2dd9a4' },
+      { label: 'NICU cases', data: [57.2, 65.1, 67.6, 69.2], borderColor: '#f5b942', backgroundColor: 'transparent', tension: 0.4, borderDash: [5, 3], pointRadius: 4, pointBackgroundColor: '#f5b942' }
+    ]
+  },
+  options: { ...chartDefaults, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: '#8a8fa8', font: { family: 'IBM Plex Mono', size: 11 } } } }, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, min: 40, max: 72, title: { display: true, text: 'BSES-SF score', color: '#555b72', font: { family: 'IBM Plex Mono', size: 11 } } } } }
+});
+
+const recTexts = {
+  HIGH: ['Refer to psychiatry / mental health within 48 hours', 'Weekly nursing follow-up calls for 4 weeks', 'Screen partner/family for support adequacy', 'EPDS re-screening at 2-week intervals'],
+  MODERATE: ['Schedule in-clinic review within 2 weeks', 'Psychoeducation on postpartum mood', 'Monitor EPDS at next routine visit', 'Assess sleep quality and social support'],
+  LOW: ['Routine postnatal follow-up at scheduled intervals', 'Re-screen at 6-week postnatal check', 'Encourage continued breastfeeding support']
+};
+
+function simUpdate() {
+  const age = +document.getElementById('s_age').value;
+  const ep3 = +document.getElementById('s_ep3').value;
+  const epi = +document.getElementById('s_epi').value;
+  const bsi = +document.getElementById('s_bsi').value;
+  const nicu = document.getElementById('s_nicu').checked ? 1 : 0;
+
+  document.getElementById('s_age_v').textContent = age;
+  document.getElementById('s_ep3_v').textContent = ep3;
+  document.getElementById('s_epi_v').textContent = epi;
+  document.getElementById('s_bsi_v').textContent = bsi;
+
+  let depRisk = epi >= 13 ? 'HIGH' : epi >= 10 ? 'MODERATE' : 'LOW';
+  if (nicu && epi >= 8) depRisk = depRisk === 'LOW' ? 'MODERATE' : 'HIGH';
+  const bfConf = bsi >= 57 ? 'HIGH' : bsi >= 42 ? 'MODERATE' : 'LOW';
+  const epdsEst = Math.min(30, Math.max(0, Math.round(epi * 0.6 - 0.5 * (bsi / 70) * 5 + nicu * 1.5)));
+
+  const depColors = { HIGH: '#f06060', MODERATE: '#f5b942', LOW: '#5dca8a' };
+  const bfColors  = { HIGH: '#2dd9a4', MODERATE: '#5b9cf6', LOW: '#f07060' };
+
+  const depEl = document.getElementById('dep_val');
+  depEl.textContent = depRisk;
+  depEl.style.color = depColors[depRisk];
+
+  const bfEl = document.getElementById('bf_val');
+  bfEl.textContent = bfConf;
+  bfEl.style.color = bfColors[bfConf];
+
+  document.getElementById('epds_val').textContent = epdsEst + ' / 30';
+
+  const recs = recTexts[depRisk];
+  document.getElementById('recs').innerHTML =
+    `<strong>Clinical recommendations (${depRisk} risk)</strong>` +
+    recs.map(r => `<div class="rec-item">${r}</div>`).join('');
+}
+
+simUpdate();
+</script>
+</body>
+</html>

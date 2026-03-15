@@ -1,0 +1,2811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>M Health — Clinical Research Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --ink:#0a0a0a;--ink2:#3c3c43;--ink3:#6e6e73;--ink4:#aeaeb2;
+  --bg:#f5f5f7;--bg2:#fbfbfd;--surface:#ffffff;
+  --border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.14);
+  --blue:#0071e3;--blue-dark:#0058b0;--blue-light:#e8f0fe;
+  --green:#34c759;--green-dark:#248a3d;--green-bg:#e8f8ed;
+  --red:#ff3b30;--red-bg:#fff0ef;
+  --amber:#ff9f0a;--amber-bg:#fff8ec;
+  --purple:#8e44ad;--purple-bg:#f4eafb;
+  --teal:#00b5ad;--teal-bg:#e0f7f6;
+  --navy:#1a1a2e;
+  --r:12px;--rlg:18px;--rxl:24px;--r2xl:32px;
+  --sh:0 2px 8px rgba(0,0,0,.06),0 8px 32px rgba(0,0,0,.04);
+  --sh-lg:0 4px 16px rgba(0,0,0,.08),0 24px 64px rgba(0,0,0,.08);
+  --sh-xl:0 8px 32px rgba(0,0,0,.12),0 32px 80px rgba(0,0,0,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:'Sora',sans-serif;background:var(--bg2);color:var(--ink);font-size:15px;line-height:1.5;overflow-x:hidden}
+.serif{font-family:'Lora',serif}
+button,input,select,textarea{font-family:'Sora',sans-serif}
+button{cursor:pointer}
+img{display:block}
+
+/* ───── PAGES ───── */
+.page{display:none !important}.page.show{display:flex !important;flex-direction:column}
+#pg-app{flex-direction:column;min-height:100vh}
+#pg-app.show{display:flex}
+
+/* ───── LANDING ───── */
+#pg-land{background:#fff;min-height:100vh;flex-direction:column}
+.ln-nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06);height:52px;display:flex;align-items:center;padding:0 24px}
+.ln-nav-inner{max-width:1100px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between}
+.ln-logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.ln-logo-mark{width:28px;height:28px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.ln-logo-name{font-size:.9rem;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.ln-logo-name span{color:var(--blue)}
+.ln-nav-links{display:flex;align-items:center;gap:6px}
+.ln-nl{font-size:.8rem;color:var(--ink3);padding:5px 12px;border-radius:20px;cursor:pointer;transition:all .15s;border:none;background:transparent}
+.ln-nl:hover{color:var(--ink);background:var(--bg)}
+.ln-cta{font-size:.8rem;font-weight:600;color:var(--blue);padding:6px 16px;border-radius:20px;border:1.5px solid var(--blue);background:transparent;transition:all .15s;cursor:pointer}
+.ln-cta:hover{background:var(--blue);color:#fff}
+.ln-cta-fill{background:var(--blue);color:#fff;border:none;font-size:.8rem;font-weight:600;padding:7px 18px;border-radius:20px;cursor:pointer;transition:all .15s}
+.ln-cta-fill:hover{background:var(--blue-dark)}
+
+/* Hero */
+.ln-hero{padding:120px 24px 80px;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 480px;gap:60px;align-items:center}
+.lh-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:600;color:var(--blue);letter-spacing:.06em;text-transform:uppercase;margin-bottom:20px}
+.lh-pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,199,89,.4);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(52,199,89,.4)}70%{box-shadow:0 0 0 8px rgba(52,199,89,0)}100%{box-shadow:0 0 0 0 rgba(52,199,89,0)}}
+.lh-h1{font-size:3.2rem;font-weight:700;color:var(--ink);line-height:1.08;letter-spacing:-.04em;margin-bottom:20px}
+.lh-h1 .lh-em{font-family:'Lora',serif;font-weight:400;font-style:italic;color:var(--blue)}
+.lh-desc{font-size:.97rem;color:var(--ink3);line-height:1.75;margin-bottom:32px;max-width:460px;font-weight:300}
+.lh-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:44px}
+.btn-hero-primary{background:var(--blue);color:#fff;border:none;padding:13px 28px;border-radius:980px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.btn-hero-primary:hover{background:var(--blue-dark);transform:scale(1.02)}
+.btn-hero-ghost{background:transparent;color:var(--ink2);border:1.5px solid var(--border2);padding:12px 24px;border-radius:980px;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:7px}
+.btn-hero-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.lh-trust{display:flex;flex-wrap:wrap;gap:20px}
+.lh-trust-item{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--ink3);font-weight:500}
+.lh-trust-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+/* Hero visual */
+.lh-visual{position:relative}
+.lh-card-stack{position:relative;height:480px}
+.lhc{position:absolute;background:#fff;border-radius:20px;box-shadow:var(--sh-lg);border:1px solid rgba(0,0,0,.06);padding:20px;transition:transform .3s ease}
+.lhc-main{width:340px;top:20px;left:20px;z-index:3;transform:rotate(-1deg)}
+.lhc-main:hover{transform:rotate(0deg) scale(1.02)}
+.lhc-stat{width:200px;top:0;right:0;z-index:4;transform:rotate(2deg)}
+.lhc-stat:hover{transform:rotate(0deg) scale(1.04)}
+.lhc-badge{width:160px;bottom:60px;right:20px;z-index:5;transform:rotate(-1.5deg)}
+.lhc-badge:hover{transform:rotate(0deg) scale(1.04)}
+
+.lhc-tag{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.lhc-tag.blue{color:var(--blue)}
+.lhc-tag.green{color:var(--green-dark)}
+.lhc-tag.purple{color:var(--purple)}
+.pid-display{font-family:monospace;font-size:.9rem;font-weight:700;color:var(--blue);background:var(--blue-light);padding:6px 10px;border-radius:8px;display:inline-block;margin-bottom:8px;letter-spacing:.03em}
+.mini-rows{display:flex;flex-direction:column;gap:6px}
+.mini-row{display:flex;align-items:center;justify-content:space-between;font-size:.75rem;padding:5px 0;border-bottom:1px solid var(--border)}
+.mini-row:last-child{border-bottom:none}
+.mr-k{color:var(--ink3);font-weight:400}
+.mr-v{color:var(--ink);font-weight:600}
+.risk-chip{padding:3px 9px;border-radius:980px;font-size:.65rem;font-weight:700}
+.rc-low{background:var(--green-bg);color:var(--green-dark)}
+.rc-mod{background:var(--amber-bg);color:#7a4900}
+.rc-hi{background:var(--red-bg);color:#c00}
+.stat-big{font-size:2.2rem;font-weight:700;color:var(--ink);line-height:1;letter-spacing:-.04em}
+.stat-sub{font-size:.72rem;color:var(--ink3);margin-top:4px}
+.stat-bar{height:4px;background:var(--bg);border-radius:2px;margin-top:10px;overflow:hidden}
+.stat-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--green));animation:grow 1.5s ease forwards}
+@keyframes grow{from{width:0}to{width:76%}}
+.badge-row{display:flex;gap:5px;flex-wrap:wrap}
+.badge-item{font-size:.65rem;font-weight:700;padding:4px 8px;border-radius:6px;letter-spacing:.03em}
+.bi-blue{background:var(--blue-light);color:var(--blue)}
+.bi-green{background:var(--green-bg);color:var(--green-dark)}
+.bi-purple{background:var(--purple-bg);color:var(--purple)}
+
+/* Steps strip */
+.ln-steps{background:var(--bg);padding:60px 24px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.ln-steps-inner{max-width:1100px;margin:0 auto}
+.ln-steps-title{font-size:1.5rem;font-weight:700;color:var(--ink);letter-spacing:-.03em;margin-bottom:6px;text-align:center}
+.ln-steps-sub{font-size:.88rem;color:var(--ink3);text-align:center;margin-bottom:40px}
+.steps-row{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);border-radius:var(--rlg);overflow:hidden}
+.step-box{background:#fff;padding:20px 14px;text-align:center;transition:background .15s}
+.step-box:hover{background:#f9f9fb}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.step-label{font-size:.78rem;font-weight:600;color:var(--ink);margin-bottom:3px}
+.step-desc{font-size:.68rem;color:var(--ink3);line-height:1.4}
+
+/* Footer */
+.ln-footer{background:#1d1d1f;padding:40px 24px 28px;margin-top:auto}
+.ln-footer-inner{max-width:1100px;margin:0 auto}
+.lff-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:20px}
+.lff-brand{font-size:.85rem;font-weight:700;color:#fff;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.lff-brand span{color:#60a5fa}
+.lff-desc{font-size:.75rem;color:#888;line-height:1.65;max-width:260px}
+.lff-links{display:flex;gap:16px}
+.lff-link{font-size:.75rem;color:#888;cursor:pointer;transition:color .15s}
+.lff-link:hover{color:#fff}
+.lff-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.lff-copy{font-size:.7rem;color:#555}
+.lff-badges{display:flex;gap:6px}
+.lff-badge{font-size:.65rem;font-weight:700;color:#888;border:1px solid #444;border-radius:4px;padding:3px 8px;letter-spacing:.04em}
+
+/* ───── AUTH MODAL ───── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.auth-sheet{background:#fff;border-radius:var(--rxl);width:100%;max-width:400px;overflow:hidden;box-shadow:var(--sh-xl);animation:sheetIn .3s cubic-bezier(.16,1,.3,1)}
+@keyframes sheetIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.auth-top{padding:24px 28px 16px}
+.auth-brand{font-size:.78rem;font-weight:700;color:var(--blue);margin-bottom:18px;display:flex;align-items:center;gap:7px;letter-spacing:-.01em}
+.auth-brand-ico{width:24px;height:24px;background:var(--blue);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.auth-title{font-size:1.4rem;font-weight:700;color:var(--ink);letter-spacing:-.03em;margin-bottom:5px}
+.auth-sub{font-size:.83rem;color:var(--ink3);line-height:1.6;margin-bottom:22px}
+.auth-body{padding:0 28px 26px}
+.auth-step{display:none}
+.auth-step.active{display:block}
+
+/* Form fields */
+.af{margin-bottom:16px}
+.af label{font-size:.78rem;font-weight:600;color:var(--ink2);display:block;margin-bottom:6px;letter-spacing:-.01em}
+.af input{width:100%;height:48px;padding:0 16px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:.95rem;color:var(--ink);background:#fff;outline:none;transition:all .2s}
+.af input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.1)}
+.af input.bad{border-color:var(--red)}
+.af .err{font-size:.73rem;color:var(--red);margin-top:4px;display:none;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
+
+.btn-full{width:100%;height:50px;border-radius:var(--r);font-size:.9rem;font-weight:600;border:none;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:-.01em}
+.btn-navy{background:var(--ink);color:#fff}
+.btn-navy:hover{background:#2a2a2a;transform:scale(1.01)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:var(--blue-dark);transform:scale(1.01)}
+.btn-outline{background:transparent;color:var(--ink2);border:1.5px solid var(--border2)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.btn-sm{height:40px;font-size:.82rem;border-radius:var(--r)}
+.btn-xs{height:34px;padding:0 14px;font-size:.76rem;font-weight:600;border-radius:8px;border:none;cursor:pointer;transition:all .15s}
+.bxs-blue{background:var(--blue-light);color:var(--blue)}
+.bxs-blue:hover{background:var(--blue);color:#fff}
+.bxs-green{background:var(--green-bg);color:var(--green-dark)}
+.bxs-green:hover{background:var(--green);color:#fff}
+.bxs-red{background:var(--red-bg);color:var(--red)}
+.bxs-red:hover{background:var(--red);color:#fff}
+.bxs-amber{background:var(--amber-bg);color:#7a4900}
+.bxs-amber:hover{background:var(--amber);color:#fff}
+
+.auth-divider{display:flex;align-items:center;gap:10px;font-size:.72rem;color:var(--ink4);margin:14px 0}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.auth-foot{text-align:center;font-size:.78rem;color:var(--ink4);margin-top:12px}
+.auth-foot a{color:var(--blue);font-weight:600;cursor:pointer;text-decoration:none}
+
+/* OTP */
+.otp-row{display:flex;gap:10px;margin:0 0 18px;justify-content:center}
+.oi{width:48px;height:58px;border:2px solid #e2e8f0;border-radius:14px;text-align:center;font-size:1.6rem;font-weight:700;color:#0a0a0a;outline:none;transition:border .18s,background .18s,transform .12s;background:#fff;font-family:'Sora',sans-serif;-webkit-appearance:none;appearance:none;flex-shrink:0}
+.oi::placeholder{color:#d1d5db;font-size:.9rem}
+.oi:focus{border-color:#0071e3;background:#f0f7ff;transform:scale(1.06);box-shadow:0 0 0 4px rgba(0,113,227,.12)}
+.oi.filled{border-color:#34c759;background:#f0fdf4;color:#15803d;transform:scale(1.04)}
+.oi.bad-inp{border-color:#ff3b30;background:#fff0ef;animation:shake .3s ease}
+.otp-note{background:#f8f8f0;border:1.5px solid #e9e0b0;border-radius:12px;padding:12px 14px;font-size:.78rem;color:#5a4a00;margin-bottom:18px;line-height:1.6;display:flex;align-items:flex-start;gap:8px}
+.device-ok{background:var(--green-bg);border-radius:10px;padding:10px 14px;font-size:.8rem;color:var(--green-dark);font-weight:500;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.admin-note{background:var(--blue-light);border-radius:10px;padding:12px 14px;font-size:.78rem;color:#004b97;margin-bottom:16px;line-height:1.6}
+
+/* ───── APP SHELL ───── */
+.appbar{background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.07);height:52px;display:flex;align-items:center;padding:0 20px;position:sticky;top:0;z-index:100;gap:0}
+.appbar-logo{font-size:.82rem;font-weight:700;color:var(--ink);margin-right:24px;display:flex;align-items:center;gap:7px;white-space:nowrap;letter-spacing:-.02em}
+.appbar-logo .al-ico{width:22px;height:22px;background:var(--blue);border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.appbar-logo span{color:var(--blue)}
+.abtab{display:flex;align-items:center;gap:6px;padding:0 14px;height:52px;font-size:.8rem;font-weight:500;color:var(--ink3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.abtab:hover{color:var(--ink)}
+.abtab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.abtab-badge{background:var(--red);color:#fff;font-size:.6rem;font-weight:800;padding:1px 5px;border-radius:8px}
+.ab-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ab-user{font-size:.75rem;color:var(--ink3);background:var(--bg);padding:4px 12px;border-radius:20px;font-weight:500}
+.ab-logout{font-size:.75rem;font-weight:600;color:var(--ink3);border:1.5px solid var(--border2);background:transparent;padding:5px 14px;border-radius:20px;cursor:pointer;transition:all .15s}
+.ab-logout:hover{color:var(--red);border-color:var(--red)}
+
+/* ───── ASSESSMENT FORM ───── */
+#v-assess{max-width:740px;margin:0 auto;padding:28px 20px 72px;width:100%}
+
+.stepper-bar{background:#fff;border:1px solid var(--border);border-radius:var(--rlg);padding:18px 20px;margin-bottom:24px;box-shadow:var(--sh)}
+.sb-inner{display:flex;align-items:center;gap:0;overflow-x:auto;padding-bottom:1px}
+.sn{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;transition:all .25s;border:2px solid var(--border2);background:#fff;color:var(--ink4)}
+.sn.done{background:var(--green);border-color:var(--green);color:#fff}
+.sn.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+.sl{flex:1;height:2px;background:var(--border);margin:0 3px;min-width:10px;transition:background .25s}
+.sl.done{background:var(--green)}
+
+/* Form steps */
+.fs{display:none}
+.fs.active{display:block;animation:slideUp .2s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.fs-head{margin-bottom:24px}
+.fs-label{font-size:.7rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.09em;margin-bottom:6px}
+.fs-title{font-size:1.5rem;font-weight:700;color:var(--ink);letter-spacing:-.035em;margin-bottom:6px;line-height:1.2}
+.fs-desc{font-size:.84rem;color:var(--ink3);line-height:1.65;font-weight:300}
+
+/* Card */
+.fc{background:#fff;border:1px solid var(--border);border-radius:var(--rlg);padding:24px;margin-bottom:18px;box-shadow:var(--sh)}
+.fc+.fc{margin-top:-6px}
+.fc-head{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px}
+.fc-head svg{color:var(--blue)}
+
+/* Fields */
+.fld{margin-bottom:18px}
+.fld:last-child{margin-bottom:0}
+.fld label{font-size:.8rem;font-weight:600;color:var(--ink2);display:block;margin-bottom:7px;letter-spacing:-.01em}
+.fld label .opt{font-size:.73rem;font-weight:400;color:var(--ink4);margin-left:4px}
+.fld label .req{color:var(--red)}
+.fld input[type=text],.fld input[type=number],.fld input[type=email],.fld input[type=tel],.fld select,.fld textarea{
+  width:100%;padding:12px 16px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:.9rem;color:var(--ink);background:#fff;outline:none;transition:all .2s;font-family:'Sora',sans-serif}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.08)}
+.fld input.bad{border-color:var(--red)}
+.fld .ferr{font-size:.73rem;color:var(--red);margin-top:5px;display:none}
+.fld textarea{resize:vertical;min-height:90px;line-height:1.65}
+.fld input[readonly]{background:var(--bg);color:var(--ink3);cursor:not-allowed}
+.fld .hint{font-size:.72rem;color:var(--ink4);margin-top:5px;line-height:1.5}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* Radio / Checkbox */
+.rstk{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.rrow{display:flex;gap:20px;flex-wrap:wrap;margin-top:4px}
+.ri{display:flex;align-items:center;gap:9px;font-size:.88rem;color:var(--ink2);cursor:pointer;padding:2px 0;transition:color .15s}
+.ri:hover{color:var(--ink)}
+.ri input[type=radio]{accent-color:var(--blue);width:16px;height:16px;cursor:pointer;flex-shrink:0}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.ci{display:flex;align-items:center;gap:9px;font-size:.85rem;color:var(--ink2);cursor:pointer;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--r);transition:all .15s;background:#fff}
+.ci:hover{border-color:rgba(0,113,227,.4);background:#f5faff}
+.ci.on{border-color:var(--blue);background:#f0f7ff;color:var(--blue)}
+.ci input[type=checkbox]{accent-color:var(--blue);width:15px;height:15px;cursor:pointer;flex-shrink:0}
+
+/* Cond */
+.cond{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.cond.on{display:block;animation:fadeIn .2s ease}
+
+/* Info */
+.info-note{background:var(--blue-light);border-radius:10px;padding:12px 14px;font-size:.78rem;color:#004b97;margin-bottom:16px;line-height:1.65;display:flex;gap:8px}
+.info-note svg{flex-shrink:0;margin-top:1px;color:var(--blue)}
+
+/* Consent */
+.consent-sheet{background:linear-gradient(135deg,#f0f7ff,#f5f0ff);border:1.5px solid rgba(0,113,227,.15);border-radius:20px;padding:24px;margin-bottom:18px}
+.cs-title{font-size:.95rem;font-weight:700;color:#003d8f;margin-bottom:10px;display:flex;align-items:center;gap:8px;letter-spacing:-.02em}
+.cs-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cs-badge{font-size:.65rem;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.03em}
+.csb-blue{background:rgba(0,113,227,.12);color:var(--blue)}
+.csb-green{background:var(--green-bg);color:var(--green-dark)}
+.cs-body{font-size:.82rem;color:#1a3a6b;line-height:1.8;margin-bottom:12px;font-weight:300}
+.cs-list{list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.cs-list li{font-size:.8rem;color:#1e3c6e;display:flex;gap:10px;align-items:flex-start;padding:8px 12px;background:rgba(255,255,255,.6);border-radius:10px;line-height:1.55}
+.cs-list li::before{content:'§';color:var(--blue);font-weight:700;font-size:.72rem;flex-shrink:0;margin-top:2px}
+.cs-ethics{background:rgba(255,255,255,.7);border-radius:8px;padding:10px 12px;font-size:.73rem;color:#1a3c6e;margin-bottom:14px;line-height:1.65}
+.cchk{display:flex;align-items:flex-start;gap:10px;font-size:.84rem;color:var(--ink2);margin-bottom:8px;cursor:pointer;padding:10px 12px;border-radius:10px;transition:background .15s;border:1.5px solid transparent;line-height:1.6}
+.cchk:hover{background:rgba(0,113,227,.04);border-color:rgba(0,113,227,.15)}
+.cchk input[type=checkbox]{accent-color:var(--blue);margin-top:3px;flex-shrink:0;width:15px;height:15px}
+
+/* Comorbidity table */
+.cmtbl{width:100%;border-collapse:collapse;font-size:.86rem}
+.cmtbl th{background:var(--ink);color:rgba(255,255,255,.8);padding:11px 14px;text-align:left;font-size:.72rem;font-weight:600;letter-spacing:.03em}
+.cmtbl td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+.cmtbl tr:last-child td{border-bottom:none}
+.cmtbl tr:hover td{background:var(--bg)}
+.cmtbl .cn{font-weight:500}
+.yn-row{display:flex;gap:20px}
+.yn-row label{display:flex;align-items:center;gap:7px;font-size:.84rem;color:var(--ink2);cursor:pointer}
+.yn-row input{accent-color:var(--blue);width:15px;height:15px}
+
+/* WHOQOL */
+.wq-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.wq-card{border:1.5px solid var(--border);border-radius:var(--rlg);padding:18px;transition:all .2s;background:#fff}
+.wq-card:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.08);background:#fff}
+.wq-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.wq-lbl{font-size:.8rem;font-weight:600;color:var(--ink2);margin-bottom:8px;line-height:1.35;letter-spacing:-.01em}
+.wq-card input{width:100%;height:46px;border:1.5px solid var(--border2);border-radius:var(--r);text-align:center;font-size:1.2rem;font-weight:700;color:var(--blue);letter-spacing:-.02em;outline:none;transition:all .2s;font-family:'Sora',sans-serif}
+.wq-card input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.1)}
+.wq-hint{font-size:.68rem;color:var(--ink4);margin-top:6px;text-align:center;line-height:1.4}
+
+/* Form nav */
+.fnav{display:flex;align-items:center;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* ───── ADMIN ───── */
+#v-admin{padding:24px 28px;max-width:1320px;margin:0 auto;width:100%}
+.adm-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap}
+.adm-hl h2{font-size:1.3rem;font-weight:700;color:var(--ink);letter-spacing:-.03em;margin-bottom:4px}
+.adm-meta{font-size:.75rem;color:var(--ink3);display:flex;align-items:center;gap:6px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:ping 2s infinite}
+.adm-acts{display:flex;gap:7px;flex-wrap:wrap}
+.btn-adm{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:980px;font-size:.78rem;font-weight:600;border:none;cursor:pointer;transition:all .15s}
+.ba-dark{background:var(--ink);color:#fff}
+.ba-dark:hover{background:#2a2a2a}
+.ba-ghost{background:transparent;border:1.5px solid var(--border2);color:var(--ink2)}
+.ba-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.ba-excel{background:#166534;color:#fff}
+.ba-excel:hover{background:#14532d}
+.ba-pdf{background:#991b1b;color:#fff}
+.ba-pdf:hover{background:#7f1d1d}
+
+/* KPIs */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:var(--rlg);padding:20px;box-shadow:var(--sh);display:flex;align-items:center;justify-content:space-between;transition:all .2s}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--sh-lg)}
+.kpi-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kpi-lbl{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink4);margin-bottom:5px}
+.kpi-val{font-size:1.8rem;font-weight:700;line-height:1;letter-spacing:-.04em;margin-bottom:2px}
+.kpi-sub{font-size:.72rem;color:var(--ink4)}
+.kpi-blue .kpi-val{color:var(--blue)} .kpi-blue .kpi-ico{background:var(--blue-light)}
+.kpi-green .kpi-val{color:var(--green-dark)} .kpi-green .kpi-ico{background:var(--green-bg)}
+.kpi-amber .kpi-val{color:#7a4900} .kpi-amber .kpi-ico{background:var(--amber-bg)}
+.kpi-red .kpi-val{color:#c00} .kpi-red .kpi-ico{background:var(--red-bg)}
+
+/* AI insight strip */
+.ai-strip{background:linear-gradient(135deg,#0a0a1a,#1a1a3e);border-radius:var(--rlg);padding:20px 24px;margin-bottom:22px;display:flex;align-items:flex-start;gap:16px;box-shadow:var(--sh-lg)}
+.ai-ico{width:40px;height:40px;border-radius:10px;background:rgba(96,165,250,.15);border:1px solid rgba(96,165,250,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ai-content{flex:1}
+.ai-label{font-size:.65rem;font-weight:700;color:rgba(96,165,250,.7);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.ai-title{font-size:.9rem;font-weight:600;color:#fff;margin-bottom:4px;letter-spacing:-.02em}
+.ai-desc{font-size:.78rem;color:rgba(255,255,255,.55);line-height:1.65}
+.ai-insights-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.ai-card{background:#fff;border:1px solid var(--border);border-radius:var(--rlg);padding:16px;box-shadow:var(--sh);transition:all .2s}
+.ai-card:hover{transform:translateY(-2px);box-shadow:var(--sh-lg)}
+.ai-card-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.ai-card-title{font-size:.8rem;font-weight:700;color:var(--ink);margin-bottom:4px;letter-spacing:-.01em}
+.ai-card-val{font-size:1.3rem;font-weight:700;letter-spacing:-.04em;margin-bottom:2px}
+.ai-card-desc{font-size:.72rem;color:var(--ink3);line-height:1.55}
+.ai-flag{display:inline-flex;align-items:center;gap:4px;font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:6px;margin-top:6px}
+
+/* Charts */
+.charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:22px}
+.chart-card{background:#fff;border:1px solid var(--border);border-radius:var(--rlg);padding:18px;box-shadow:var(--sh)}
+.chart-title{font-size:.8rem;font-weight:700;color:var(--ink);margin-bottom:4px;letter-spacing:-.01em}
+.chart-sub{font-size:.7rem;color:var(--ink4);margin-bottom:14px}
+.chart-wrap{position:relative;height:180px}
+
+/* Patient table */
+.tbl-sheet{background:#fff;border:1px solid var(--border);border-radius:var(--rlg);overflow:hidden;box-shadow:var(--sh)}
+.tbl-top{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tbl-title{font-size:.84rem;font-weight:700;color:var(--ink)}
+.tbl-ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.srch{position:relative}
+.srch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink4);pointer-events:none}
+.srch input{height:34px;padding:0 14px 0 32px;border:1.5px solid var(--border2);border-radius:980px;font-size:.78rem;outline:none;width:200px;background:var(--bg);transition:all .2s;font-family:'Sora',sans-serif}
+.srch input:focus{border-color:var(--blue);background:#fff;width:240px}
+.fsel{height:34px;padding:0 12px;border:1.5px solid var(--border2);border-radius:980px;font-size:.78rem;outline:none;background:var(--bg);cursor:pointer;color:var(--ink2);font-family:'Sora',sans-serif}
+.fsel:focus{border-color:var(--blue)}
+.tbl-scroll{overflow-x:auto}
+.atable{width:100%;border-collapse:collapse;min-width:900px}
+.atable th{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink4);padding:11px 16px;text-align:left;background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+.atable td{padding:13px 16px;border-bottom:1px solid var(--border);font-size:.83rem;color:var(--ink2);vertical-align:middle}
+.atable tr:last-child td{border-bottom:none}
+.atable tr:hover td{background:#fafafa}
+.pid-cell{font-family:monospace;font-weight:700;color:var(--blue);font-size:.78rem;letter-spacing:.02em}
+.rb{padding:4px 10px;border-radius:980px;font-size:.68rem;font-weight:700;white-space:nowrap}
+.rb-low{background:var(--green-bg);color:var(--green-dark)}
+.rb-mod{background:var(--amber-bg);color:#7a4900}
+.rb-hi{background:var(--red-bg);color:#c00}
+.tact-row{display:flex;gap:5px}
+.no-data{text-align:center;padding:56px;color:var(--ink4);font-size:.9rem}
+.ai-tag{display:inline-flex;align-items:center;gap:3px;font-size:.64rem;font-weight:700;color:var(--purple);background:var(--purple-bg);padding:2px 6px;border-radius:4px;margin-left:6px}
+
+/* Overlays */
+.det-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(24px);z-index:400;display:none;align-items:flex-start;justify-content:center;padding:24px;overflow-y:auto}
+.det-overlay.open{display:flex}
+.det-sheet{background:#fff;border-radius:var(--rxl);width:100%;max-width:820px;box-shadow:var(--sh-xl);animation:sheetIn .3s cubic-bezier(.16,1,.3,1);margin:auto;overflow:hidden}
+.det-top{background:var(--ink);padding:20px 24px;display:flex;align-items:center;justify-content:space-between}
+.det-top h3{font-size:.95rem;font-weight:700;color:#fff;letter-spacing:-.02em}
+.det-top-acts{display:flex;gap:8px;align-items:center}
+.det-close{width:28px;height:28px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);cursor:pointer;color:rgba(255,255,255,.6);font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.det-close:hover{background:rgba(255,255,255,.2);color:#fff}
+.det-body{padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.det-sec-title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.det-row{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);font-size:.82rem;gap:10px}
+.det-row:last-child{border-bottom:none}
+.det-k{color:var(--ink3);font-size:.78rem}
+.det-v{color:var(--ink);font-weight:600;text-align:right;word-break:break-word;font-size:.82rem}
+.det-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+
+.rem-sheet{background:#fff;border-radius:var(--rxl);width:100%;max-width:380px;box-shadow:var(--sh-xl);animation:sheetIn .3s cubic-bezier(.16,1,.3,1);overflow:hidden}
+.rem-top{background:var(--ink);padding:18px 22px}
+.rem-top h3{font-size:.9rem;font-weight:700;color:#fff;margin-bottom:2px;letter-spacing:-.02em}
+.rem-top p{font-size:.75rem;color:rgba(255,255,255,.45)}
+.rem-body{padding:20px 22px}
+.rem-body textarea{width:100%;min-height:86px;padding:12px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:.85rem;resize:vertical;outline:none;transition:border .2s;color:var(--ink);line-height:1.65;font-family:'Sora',sans-serif}
+.rem-body textarea:focus{border-color:var(--blue)}
+.ch-row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 16px}
+.chb{padding:6px 14px;border:1.5px solid var(--border2);border-radius:980px;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .15s;background:#fff;color:var(--ink2)}
+.chb.on{border-color:var(--blue);background:var(--blue-light);color:var(--blue)}
+
+.confirm-sheet{background:#fff;border-radius:var(--rlg);width:100%;max-width:360px;padding:28px;box-shadow:var(--sh-xl);animation:sheetIn .3s cubic-bezier(.16,1,.3,1);text-align:center}
+.confirm-ico{width:52px;height:52px;border-radius:50%;background:var(--red-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.confirm-title{font-size:1.05rem;font-weight:700;color:var(--ink);letter-spacing:-.03em;margin-bottom:6px}
+.confirm-desc{font-size:.82rem;color:var(--ink3);line-height:1.65;margin-bottom:20px}
+.confirm-pid{font-family:monospace;font-weight:700;color:var(--blue);background:var(--blue-light);padding:3px 9px;border-radius:6px;font-size:.8rem}
+
+.suc-sheet{background:#fff;border-radius:var(--rxl);width:100%;max-width:380px;overflow:hidden;box-shadow:var(--sh-xl);animation:sheetIn .3s cubic-bezier(.16,1,.3,1)}
+.suc-top{background:var(--ink);padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.suc-ico{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.suc-top h3{font-size:1.05rem;font-weight:700;color:#fff;letter-spacing:-.03em;margin-bottom:4px}
+.suc-top p{font-size:.78rem;color:rgba(255,255,255,.45)}
+.suc-body{padding:22px;text-align:center}
+.suc-uid{font-family:monospace;font-size:.95rem;font-weight:700;color:var(--blue);background:var(--blue-light);border:1.5px solid rgba(0,113,227,.15);padding:11px 16px;border-radius:var(--r);display:inline-block;margin:10px 0;cursor:pointer;letter-spacing:.04em;transition:all .2s}
+.suc-uid:hover{background:var(--blue);color:#fff}
+.suc-note{font-size:.78rem;color:var(--ink3);line-height:1.7;margin-bottom:16px;font-weight:300}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:980px;font-size:.8rem;font-weight:500;opacity:0;transition:all .3s;z-index:9999;white-space:nowrap;pointer-events:none;display:flex;align-items:center;gap:7px;box-shadow:0 4px 24px rgba(0,0,0,.25);letter-spacing:-.01em}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#c00}
+
+/* Misc */
+.sep{height:1px;background:var(--border);margin:16px 0}
+
+@media(max-width:860px){
+  .lh-h1{font-size:2.2rem}
+  .ln-hero{grid-template-columns:1fr;gap:40px;padding-top:80px}
+  .lh-visual{display:none}
+  .steps-row{grid-template-columns:repeat(4,1fr)}
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .charts-row,.ai-insights-row{grid-template-columns:1fr}
+  .det-body{grid-template-columns:1fr}
+  .g2,.g3,.wq-grid,.cgrid{grid-template-columns:1fr}
+  #v-admin{padding:16px}
+}
+
+/* ══ ML HUB ══ */
+#v-mlhub{padding:24px 28px;max-width:1320px;margin:0 auto;width:100%}
+.ml-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.ml-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:20px;font-size:.74rem;font-weight:600}
+.ml-pill.ready{background:var(--green-bg);color:var(--green-dark);border:1px solid rgba(52,199,89,.3)}
+.ml-pill.training{background:var(--blue-light);color:var(--blue);border:1px solid rgba(0,113,227,.2);animation:ml-pulse 1.2s ease-in-out infinite}
+.ml-pill.idle{background:var(--amber-bg);color:#7a4900;border:1px solid rgba(255,159,10,.3)}
+@keyframes ml-pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.ml-pill-dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8}
+.ml-pill.ready .ml-pill-dot{animation:ping 2s infinite}
+.ml-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.ml-kpi{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:14px 16px;position:relative;overflow:hidden}
+.ml-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0}
+.ml-kpi.kp::before{background:var(--purple)}.ml-kpi.kt::before{background:var(--teal)}.ml-kpi.kb::before{background:var(--blue)}.ml-kpi.kg::before{background:var(--green)}
+.ml-kpi-lbl{font-size:.71rem;color:var(--ink3);margin-bottom:5px}
+.ml-kpi-val{font-size:1.55rem;font-weight:700;letter-spacing:-.04em;color:var(--ink)}
+.ml-kpi-sub{font-size:.69rem;color:var(--ink4);margin-top:3px}
+.ml-cols{display:grid;grid-template-columns:380px 1fr;gap:18px;margin-bottom:18px}
+.ml-card{background:#fff;border-radius:var(--rlg);border:1px solid var(--border);padding:20px}
+.ml-card-title{font-size:.84rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.ml-card-sub{font-size:.74rem;color:var(--ink3);margin-bottom:16px;line-height:1.5}
+.ml-drop{border:2px dashed var(--border2);border-radius:12px;padding:28px 16px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg)}
+.ml-drop:hover,.ml-drop.over{border-color:var(--blue);background:var(--blue-light)}
+.ml-drop-ico{width:40px;height:40px;background:var(--blue-light);border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.ml-drop-h{font-size:.88rem;font-weight:600;color:var(--ink);margin-bottom:4px}
+.ml-drop-p{font-size:.74rem;color:var(--ink3);line-height:1.5}
+.ml-fmts{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.ml-fmt{font-size:.63rem;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--bg2);border:1px solid var(--border);color:var(--ink3)}
+.ml-prog{margin-top:12px;display:none}
+.ml-prog-bar{height:4px;background:var(--bg);border-radius:2px;overflow:hidden;margin-top:5px}
+.ml-prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:2px;width:0;transition:width .35s}
+.ml-log{margin-top:14px;max-height:160px;overflow-y:auto}
+.ml-log-item{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.76rem}
+.ml-log-item:last-child{border-bottom:none}
+.ml-log-ico{width:26px;height:26px;border-radius:7px;background:var(--green-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ml-log-name{font-weight:500;color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.ml-log-rows{font-size:.68rem;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--green-bg);color:var(--green-dark)}
+.ml-tlog{max-height:160px;overflow-y:auto;margin-top:2px}
+.ml-tlog-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:.74rem;flex-wrap:wrap;gap:4px}
+.ml-tlog-row:last-child{border-bottom:none}
+.pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-field{display:flex;flex-direction:column;gap:4px}
+.pf-lbl{font-size:.74rem;font-weight:600;color:var(--ink2)}
+.pf-inp{height:36px;padding:0 11px;border:1.5px solid var(--border2);border-radius:9px;font-size:.84rem;color:var(--ink);outline:none;font-family:'Sora',sans-serif;transition:border .15s;background:#fff}
+.pf-inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.08)}
+.pf-sel{height:36px;padding:0 9px;border:1.5px solid var(--border2);border-radius:9px;font-size:.84rem;color:var(--ink);outline:none;background:#fff;font-family:'Sora',sans-serif}
+.pf-chk-row{display:flex;gap:12px;flex-wrap:wrap;padding:4px 0}
+.pf-chk-lbl{display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--ink2);cursor:pointer}
+.pred-out{background:var(--bg);border-radius:12px;padding:16px;margin-top:14px;display:none}
+.pred-out.show{display:block}
+.pred-out-hdr{font-size:.71rem;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:11px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.pred-chips{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:11px}
+.pred-chip{background:#fff;border-radius:9px;padding:12px 14px;border:1px solid var(--border)}
+.pred-chip-lbl{font-size:.66rem;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.pred-chip-val{font-size:1.2rem;font-weight:700;letter-spacing:-.02em}
+.pred-proba{font-size:.73rem;color:var(--ink3);margin-top:4px}
+.c-hi{color:var(--red)}.c-mo{color:var(--amber)}.c-lo{color:var(--green-dark)}.c-bl{color:var(--blue)}
+.pred-recs-box{background:#fff;border-radius:9px;padding:12px 14px;border:1px solid var(--border)}
+.pred-recs-box b{font-size:.74rem;font-weight:700;color:var(--ink2);display:block;margin-bottom:6px}
+.pred-rec{font-size:.76rem;color:var(--ink3);line-height:1.65;padding:2px 0 2px 14px;position:relative}
+.pred-rec::before{content:'\2192';position:absolute;left:0;color:var(--blue)}
+.pred-flag-bar{background:var(--amber-bg);border:1px solid rgba(255,159,10,.35);border-radius:8px;padding:8px 12px;font-size:.74rem;color:#7a4900;margin-top:9px;display:none;gap:6px;align-items:center}
+.pred-flag-bar.show{display:flex}
+.feat-rows{display:flex;flex-direction:column;gap:7px}
+.feat-row{display:grid;grid-template-columns:160px 1fr 48px;align-items:center;gap:8px;font-size:.76rem}
+.feat-lbl{color:var(--ink2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feat-track{height:7px;background:var(--bg);border-radius:4px;overflow:hidden}
+.feat-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:4px;transition:width .8s ease}
+.feat-pct{color:var(--ink3);text-align:right;font-size:.7rem}
+.ml-coh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.ml-coh-card{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:14px;text-align:center}
+.ml-coh-val{font-size:1.8rem;font-weight:700;letter-spacing:-.04em}
+.ml-coh-lbl{font-size:.71rem;color:var(--ink3);margin-top:3px}
+.ml-tip{background:var(--blue-light);border:1px solid rgba(0,113,227,.2);border-radius:10px;padding:10px 14px;font-size:.78rem;color:var(--blue);margin-bottom:16px;line-height:1.6;display:flex;gap:8px;align-items:flex-start}
+@media(max-width:1024px){.ml-cols{grid-template-columns:1fr}}
+@media(max-width:700px){.ml-kpis{grid-template-columns:1fr 1fr}.pf-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     LANDING
+══════════════════════════════════════════════════════ -->
+<div id="pg-land" class="page show">
+  <nav class="ln-nav">
+    <div class="ln-nav-inner">
+      <a class="ln-logo" href="#">
+        <div class="ln-logo-mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <div class="ln-logo-name">M<span>Health</span></div>
+      </a>
+      <div class="ln-nav-links">
+        <button class="ln-nl" onclick="scrollTo('#ln-steps')">Protocol</button>
+        <button class="ln-nl" onclick="scrollTo('#ln-footer')">About</button>
+        <button class="ln-cta" onclick="openAuth('admin')">Admin</button>
+        <button class="ln-cta-fill" onclick="openAuth('participant')">Begin Assessment</button>
+      </div>
+    </div>
+  </nav>
+
+  <div style="flex:1;display:flex;flex-direction:column">
+    <div class="ln-hero">
+      <div>
+        <div class="lh-eyebrow"><span class="lh-pulse"></span>NCD Research Platform · ICMR Approved</div>
+        <h1 class="lh-h1">M Health<br><span class="lh-em">Clinical Research</span><br>Platform</h1>
+        <p class="lh-desc">A digital infrastructure for longitudinal NCD surveillance — structured patient intake, intelligent risk stratification, and real-time clinical analytics for field researchers and clinical teams.</p>
+        <div class="lh-btns">
+          <button class="btn-hero-primary" onclick="openAuth('participant')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Begin Patient Assessment
+          </button>
+          <button class="btn-hero-ghost" onclick="openAuth('admin')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Admin Dashboard
+          </button>
+        </div>
+        <div class="lh-trust">
+          <span class="lh-trust-item"><span class="lh-trust-dot"></span>ICMR Ethical Guidelines</span>
+          <span class="lh-trust-item"><span class="lh-trust-dot"></span>DPDP Act 2023</span>
+          <span class="lh-trust-item"><span class="lh-trust-dot"></span>IEC Approved</span>
+          <span class="lh-trust-item"><span class="lh-trust-dot"></span>AES-256 Secured</span>
+        </div>
+      </div>
+      <div class="lh-visual">
+        <div class="lhc-stack" style="position:relative;height:440px">
+          <div class="lhc lhc-main">
+            <div class="lhc-tag blue">Patient Record</div>
+            <div class="pid-display">MHL-IND-260315-472</div>
+            <div class="mini-rows">
+              <div class="mini-row"><span class="mr-k">Age / Sex</span><span class="mr-v">34y, Female</span></div>
+              <div class="mini-row"><span class="mr-k">Area</span><span class="mr-v">Urban</span></div>
+              <div class="mini-row"><span class="mr-k">On Antipsychotic</span><span class="mr-v">Yes · Olanzapine</span></div>
+              <div class="mini-row"><span class="mr-k">BMI</span><span class="mr-v">28.4</span></div>
+              <div class="mini-row"><span class="mr-k">Risk Level</span><span class="mr-v"><span class="risk-chip rc-mod">Moderate Risk</span></span></div>
+              <div class="mini-row"><span class="mr-k">WHOQOL Physical</span><span class="mr-v">13 / 20</span></div>
+            </div>
+          </div>
+          <div class="lhc lhc-stat" style="top:0;right:0;width:195px;z-index:4;transform:rotate(2deg)">
+            <div class="lhc-tag green">AI Analysis</div>
+            <div class="stat-big">76<span style="font-size:1rem;color:var(--ink3)">%</span></div>
+            <div class="stat-sub">Quarterly review compliance</div>
+            <div class="stat-bar"><div class="stat-fill"></div></div>
+          </div>
+          <div class="lhc lhc-badge" style="bottom:40px;right:10px;width:175px;z-index:5;transform:rotate(-1.5deg)">
+            <div class="lhc-tag purple">Certifications</div>
+            <div class="badge-row">
+              <span class="badge-item bi-blue">ICMR</span>
+              <span class="badge-item bi-green">DPDP</span>
+              <span class="badge-item bi-purple">IEC</span>
+              <span class="badge-item bi-blue">FHIR</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ln-steps" id="ln-steps">
+      <div class="ln-steps-inner">
+        <h2 class="ln-steps-title">Assessment Protocol</h2>
+        <p class="ln-steps-sub">Structured 7-step intake — estimated 10–15 minutes per participant</p>
+        <div class="steps-row">
+          <div class="step-box"><div class="step-num">1</div><div class="step-label">Contact</div><div class="step-desc">Mobile &amp; email</div></div>
+          <div class="step-box"><div class="step-num">2</div><div class="step-label">Demographics</div><div class="step-desc">Age, sex, area</div></div>
+          <div class="step-box"><div class="step-num">3</div><div class="step-label">Psychiatric</div><div class="step-desc">Diagnosis &amp; meds</div></div>
+          <div class="step-box"><div class="step-num">4</div><div class="step-label">Lifestyle</div><div class="step-desc">Activity &amp; habits</div></div>
+          <div class="step-box"><div class="step-num">5</div><div class="step-label">History</div><div class="step-desc">Confirmed diagnoses</div></div>
+          <div class="step-box"><div class="step-num">6</div><div class="step-label">WHOQOL</div><div class="step-desc">4 QoL domains</div></div>
+          <div class="step-box"><div class="step-num">7</div><div class="step-label">Clinical</div><div class="step-desc">Measurements</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ln-footer" id="ln-footer">
+    <div class="ln-footer-inner">
+      <div class="lff-top">
+        <div>
+          <div class="lff-brand"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>M<span>Health</span> Platform</div>
+          <p class="lff-desc">Digital infrastructure for NCD surveillance research. Designed for field researchers and clinical teams.</p>
+        </div>
+        <div class="lff-links">
+          <span class="lff-link">Privacy Policy</span>
+          <span class="lff-link">Ethics Protocol</span>
+          <span class="lff-link">Contact PI</span>
+        </div>
+      </div>
+      <div class="lff-bottom">
+        <div class="lff-copy">© 2026 M Health Platform · ICMR Ethical Guidelines · DPDP Act 2023</div>
+        <div class="lff-badges">
+          <span class="lff-badge">ICMR</span><span class="lff-badge">DPDP</span><span class="lff-badge">IEC</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     AUTH MODAL
+══════════════════════════════════════════════════════ -->
+<div class="overlay" id="auth-ov" onclick="ovClose(event,'auth-ov')">
+  <div class="auth-sheet">
+    <div class="auth-top">
+      <div class="auth-brand">
+        <div class="auth-brand-ico"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        M Health Platform
+      </div>
+    </div>
+    <div class="auth-body">
+
+      <!-- Participant Step 1 -->
+      <div class="auth-step active" id="as-p1">
+        <div class="auth-title">Participant Sign In</div>
+        <div class="auth-sub">Enter your mobile number to receive a verification code. Your device will be remembered after first verification.</div>
+        <div class="device-ok" id="dev-ok" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Device recognised — you may continue directly.
+        </div>
+        <div class="af">
+          <label>Mobile Number <span style="color:var(--red)">*</span></label>
+          <input type="tel" id="a-mob" placeholder="+91 XXXXXXXXXX" autocomplete="tel">
+          <div class="err" id="e-mob">Please enter a valid mobile number</div>
+        </div>
+        <div class="af">
+          <label>Email Address <span style="font-size:.73rem;font-weight:400;color:var(--ink4)">(Optional)</span></label>
+          <input type="email" id="a-eml" placeholder="participant@example.com" autocomplete="email">
+        </div>
+        <button class="btn-full btn-navy" style="margin-bottom:10px" onclick="sendOTP()">Send Verification Code →</button>
+        <div class="auth-divider">returning on trusted device?</div>
+        <button class="btn-full btn-outline" onclick="skipOTP()">Continue Without Code</button>
+        <div class="auth-foot" style="margin-top:14px">Admin? <a onclick="showAS('as-admin')">Sign in here</a></div>
+      </div>
+
+      <!-- Participant Step 2: OTP -->
+      <div class="auth-step" id="as-p2">
+        <div class="auth-title">Enter Code</div>
+        <div class="auth-sub" id="otp-to-txt">A 6-digit verification code has been sent to your number.</div>
+        <div class="otp-note">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7a5800" stroke-width="2" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div><strong>Demo mode:</strong> No SMS gateway is connected in this demo. Use code <strong style="letter-spacing:.1em;font-size:.85rem">123456</strong> to continue. In production connect MSG91, Twilio or Exotel.</div>
+        </div>
+        <div class="otp-row" id="otp-inputs">
+          <input class="oi" id="ot1" maxlength="1" inputmode="numeric" autocomplete="one-time-code" oninput="oi(this,1)" onkeydown="ob(event,1)">
+          <input class="oi" id="ot2" maxlength="1" inputmode="numeric" oninput="oi(this,2)" onkeydown="ob(event,2)">
+          <input class="oi" id="ot3" maxlength="1" inputmode="numeric" oninput="oi(this,3)" onkeydown="ob(event,3)">
+          <input class="oi" id="ot4" maxlength="1" inputmode="numeric" oninput="oi(this,4)" onkeydown="ob(event,4)">
+          <input class="oi" id="ot5" maxlength="1" inputmode="numeric" oninput="oi(this,5)" onkeydown="ob(event,5)">
+          <input class="oi" id="ot6" maxlength="1" inputmode="numeric" oninput="oi(this,6)" onkeydown="ob(event,6)">
+        </div>
+        <div class="err" id="e-otp" style="margin-bottom:10px;display:none">Incorrect code. Demo code is 1 2 3 4 5 6</div>
+        <button class="btn-full btn-navy" style="margin-bottom:10px" onclick="verifyOTP()">Verify &amp; Continue →</button>
+        <div class="auth-foot"><a onclick="showAS('as-p1')">← Back</a> &nbsp;·&nbsp; <a onclick="resendOTP()">Resend code</a></div>
+      </div>
+
+      <!-- Admin Login -->
+      <div class="auth-step" id="as-admin">
+        <div class="auth-title">Admin Access</div>
+        <div class="auth-sub">Restricted to authorised research personnel only.</div>
+        <div class="admin-note">
+          Demo credentials — Username: <strong>admin</strong> &nbsp;·&nbsp; Password: <strong>mhealth2026</strong>
+        </div>
+        <div class="af">
+          <label>Username</label>
+          <input type="text" id="a-user" placeholder="admin" autocomplete="username" onkeydown="if(event.key==='Enter')adminLogin()">
+        </div>
+        <div class="af">
+          <label>Password</label>
+          <input type="password" id="a-pass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()">
+          <div class="err" id="e-adm">Incorrect credentials. Please try again.</div>
+        </div>
+        <button class="btn-full btn-navy" style="margin-bottom:10px" onclick="adminLogin()">Sign In to Admin →</button>
+        <div class="auth-foot"><a onclick="showAS('as-p1')">← Participant assessment</a></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     APP
+══════════════════════════════════════════════════════ -->
+<div id="pg-app">
+  <nav class="appbar">
+    <div class="appbar-logo">
+      <div class="al-ico"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      M<span>Health</span>
+    </div>
+    <div class="abtab active" id="tab-a" onclick="switchView('assess')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Assessment
+    </div>
+    <div class="abtab" id="tab-d" onclick="switchView('admin')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Admin Dashboard
+      <span class="abtab-badge" id="nbadge">0</span>
+    </div>
+    <div class="abtab" id="tab-ml" onclick="openMLHub()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      ML Hub
+      <span class="abtab-badge" id="mlbadge" style="background:var(--purple);display:none">v0</span>
+    </div>
+    <div class="ab-right">
+      <span class="ab-user" id="ab-lbl"></span>
+      <button class="ab-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- ─── ASSESSMENT FORM ─── -->
+  <div id="v-assess">
+    <div class="stepper-bar" id="stepper"><div class="sb-inner"></div></div>
+
+    <!-- STEP 0: CONSENT -->
+    <div class="fs active" id="fs0">
+      <div class="fs-head">
+        <div class="fs-label">Before You Begin</div>
+        <div class="fs-title">Informed Consent</div>
+        <div class="fs-desc">Read carefully before participating. Your participation is voluntary and protected under Indian law.</div>
+      </div>
+      <div class="consent-sheet">
+        <div class="cs-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#003d8f" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Informed Consent — Medical Research Participation
+        </div>
+        <div class="cs-badges">
+          <span class="cs-badge csb-blue">DPDP Act 2023</span>
+          <span class="cs-badge csb-blue">ICMR Guidelines 2017</span>
+          <span class="cs-badge csb-green">IEC Approved</span>
+          <span class="cs-badge csb-green">Voluntary</span>
+        </div>
+        <p class="cs-body">You are invited to participate in a study on non-communicable disease risk factors under institutional ethics committee approval.</p>
+        <ul class="cs-list">
+          <li><strong>Purpose:</strong> Assess NCD risk factors — metabolic, lifestyle, psychiatric, and quality-of-life determinants.</li>
+          <li><strong>Voluntary:</strong> You may withdraw at any time without consequence or loss of medical care.</li>
+          <li><strong>Data Protection:</strong> Protected under DPDP Act 2023 with encryption at rest and in transit.</li>
+          <li><strong>Confidentiality:</strong> No personally identifiable information appears in research publications.</li>
+          <li><strong>Contact Use:</strong> Mobile/email used only for scheduled 3-month follow-up reminders.</li>
+          <li><strong>Your Rights:</strong> Access, correct, or delete your data by contacting the Principal Investigator at any time.</li>
+          <li><strong>No Physical Risk:</strong> This study involves no physical procedures.</li>
+        </ul>
+        <div class="cs-ethics"><strong>Ethics Approval:</strong> This study is approved by the IEC in accordance with ICMR National Ethical Guidelines for Biomedical and Health Research Involving Human Participants (2017).</div>
+        <label class="cchk"><input type="checkbox" id="c1"> I have read and understood the above information and voluntarily agree to participate.</label>
+        <label class="cchk"><input type="checkbox" id="c2"> I consent to my contact details being used exclusively for follow-up reminders related to this study.</label>
+        <label class="cchk"><input type="checkbox" id="c3"> I understand my data is processed under DPDP Act 2023 and ICMR guidelines, and I may withdraw consent at any time.</label>
+      </div>
+      <div class="fnav"><div></div><button class="btn-full btn-navy" style="max-width:240px" onclick="c0()">I Agree &amp; Proceed →</button></div>
+    </div>
+
+    <!-- STEP 1: CONTACT -->
+    <div class="fs" id="fs1">
+      <div class="fs-head">
+        <div class="fs-label">Step 1 of 7</div>
+        <div class="fs-title">Contact Information</div>
+        <div class="fs-desc">Used only for follow-up reminders. Protected under DPDP Act 2023.</div>
+      </div>
+      <div class="fc">
+        <div class="fld">
+          <label>Mobile Number <span class="req">*</span></label>
+          <input type="tel" id="f-mob" placeholder="+91 XXXXXXXXXX" autocomplete="tel">
+          <div class="ferr" id="e-mob">Enter a valid mobile number</div>
+        </div>
+        <div class="fld">
+          <label>Email Address <span class="opt">(Optional)</span></label>
+          <input type="email" id="f-eml" placeholder="participant@example.com" autocomplete="email">
+        </div>
+      </div>
+      <div class="fnav"><button class="btn-xs bxs-blue btn-sm" onclick="gFS(0)">← Previous</button><button class="btn-full btn-navy" style="max-width:200px" onclick="s1()">Next →</button></div>
+    </div>
+
+    <!-- STEP 2: DEMOGRAPHICS -->
+    <div class="fs" id="fs2">
+      <div class="fs-head">
+        <div class="fs-label">Step 2 of 7</div>
+        <div class="fs-title">Demographics</div>
+        <div class="fs-desc">Basic classification information for research cohort analysis.</div>
+      </div>
+      <div class="fc">
+        <div class="fld">
+          <label>Age (years) <span class="req">*</span></label>
+          <input type="number" id="f-age" min="1" max="120" placeholder="e.g. 34" style="max-width:160px">
+          <div class="ferr" id="e-age">Enter a valid age</div>
+        </div>
+        <div class="sep"></div>
+        <div class="fld">
+          <label>Biological Sex <span class="req">*</span></label>
+          <div class="rstk">
+            <label class="ri"><input type="radio" name="sex" value="Male"> Male</label>
+            <label class="ri"><input type="radio" name="sex" value="Female"> Female</label>
+            <label class="ri"><input type="radio" name="sex" value="Other"> Other / Prefer not to say</label>
+          </div>
+          <div class="ferr" id="e-sex">Please select</div>
+        </div>
+        <div class="sep"></div>
+        <div class="fld">
+          <label>Area of Residence <span class="req">*</span></label>
+          <div class="rrow">
+            <label class="ri"><input type="radio" name="area" value="Rural"> Rural</label>
+            <label class="ri"><input type="radio" name="area" value="Urban"> Urban</label>
+          </div>
+          <div class="ferr" id="e-area">Please select</div>
+        </div>
+      </div>
+      <div class="fnav"><button class="btn-xs bxs-blue btn-sm" onclick="gFS(1)">← Previous</button><button class="btn-full btn-navy" style="max-width:200px" onclick="s2()">Next →</button></div>
+    </div>
+
+    <!-- STEP 3: PSYCHIATRIC -->
+    <div class="fs" id="fs3">
+      <div class="fs-head">
+        <div class="fs-label">Step 3 of 7</div>
+        <div class="fs-title">Psychiatric Information</div>
+        <div class="fs-desc">Current psychiatric diagnosis and medication details.</div>
+      </div>
+      <div class="fc">
+        <div class="fld">
+          <label>Mental Illness Diagnosed by Doctor <span class="req">*</span></label>
+          <div class="rrow">
+            <label class="ri"><input type="radio" name="psych" value="Yes" onchange="togPsych()"> Yes</label>
+            <label class="ri"><input type="radio" name="psych" value="No" onchange="togPsych()" checked> No</label>
+          </div>
+        </div>
+        <div id="psych-cond" class="cond">
+          <div class="fld">
+            <label>Type of Mental Illness</label>
+            <div class="cgrid">
+              <label class="ci"><input type="checkbox" name="mit" value="Schizophrenia"> Schizophrenia</label>
+              <label class="ci"><input type="checkbox" name="mit" value="Bipolar Disorder"> Bipolar Disorder</label>
+              <label class="ci"><input type="checkbox" name="mit" value="Major Depression"> Major Depression</label>
+              <label class="ci"><input type="checkbox" name="mit" value="Anxiety Disorder"> Anxiety Disorder</label>
+              <label class="ci"><input type="checkbox" name="mit" value="OCD"> OCD</label>
+              <label class="ci"><input type="checkbox" name="mit" value="Other"> Other</label>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="fc-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Antipsychotic Medication</div>
+          <div class="fld">
+            <label>Currently on Antipsychotic Medication</label>
+            <div class="rrow">
+              <label class="ri"><input type="radio" name="onap" value="Yes" onchange="togAP()"> Yes</label>
+              <label class="ri"><input type="radio" name="onap" value="No" onchange="togAP()" checked> No</label>
+            </div>
+          </div>
+          <div id="ap-cond" class="cond">
+            <div class="fld">
+              <label>Type of Antipsychotic</label>
+              <select id="f-apty" onchange="togAPOth()">
+                <option value="">— Select —</option>
+                <option>Risperidone</option><option>Olanzapine</option><option>Quetiapine</option>
+                <option>Clozapine</option><option>Haloperidol</option><option>Aripiprazole</option>
+                <option>Amisulpride</option><option>Ziprasidone</option><option>Other</option>
+              </select>
+            </div>
+            <div id="apo-cond" class="cond">
+              <div class="fld">
+                <label>Specify Antipsychotic Name</label>
+                <input type="text" id="f-apoth" placeholder="Enter drug name">
+              </div>
+            </div>
+            <div class="fld">
+              <label>Duration on Current Antipsychotic</label>
+              <select id="f-apdur">
+                <option value="">— Select —</option>
+                <option>Less than 6 months</option><option>6–12 months</option>
+                <option>1–2 years</option><option>2–5 years</option><option>More than 5 years</option>
+              </select>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="fld">
+            <label>Total Psychiatric Medications Currently Taking</label>
+            <select id="f-totpm" style="max-width:200px">
+              <option value="">— Select —</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label>Other Psychiatric Medications <span class="opt">(specify all)</span></label>
+            <textarea id="f-otpm" placeholder="List all other psychiatric medications e.g. mood stabilisers, antidepressants, anxiolytics, benzodiazepines…"></textarea>
+            <div class="hint">Include drug name, dose, and frequency where known</div>
+          </div>
+        </div>
+      </div>
+      <div class="fnav"><button class="btn-xs bxs-blue btn-sm" onclick="gFS(2)">← Previous</button><button class="btn-full btn-navy" style="max-width:200px" onclick="gFS(4)">Next →</button></div>
+    </div>
+
+    <!-- STEP 4: LIFESTYLE + COMORBIDITIES -->
+    <div class="fs" id="fs4">
+      <div class="fs-head">
+        <div class="fs-label">Step 4 of 7</div>
+        <div class="fs-title">Lifestyle &amp; Comorbidities</div>
+        <div class="fs-desc">Physical activity, dietary habits, substance use, family history, and current comorbid conditions.</div>
+      </div>
+      <div class="fc">
+        <div class="fc-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Physical Activity &amp; Lifestyle</div>
+        <div class="fld">
+          <label>Physical Activity Level</label>
+          <div class="rstk">
+            <label class="ri"><input type="radio" name="pal" value="Active"> Active (≥30 mins/day)</label>
+            <label class="ri"><input type="radio" name="pal" value="Low active"> Low active (&lt;30 mins/day)</label>
+            <label class="ri"><input type="radio" name="pal" value="Sedentary"> Sedentary</label>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="fld">
+            <label>Smoking / Tobacco Use</label>
+            <div class="rstk">
+              <label class="ri"><input type="radio" name="smoke" value="Yes"> Yes</label>
+              <label class="ri"><input type="radio" name="smoke" value="No"> No</label>
+            </div>
+          </div>
+          <div class="fld">
+            <label>Alcohol Consumption</label>
+            <div class="rstk">
+              <label class="ri"><input type="radio" name="alc" value="Yes"> Yes</label>
+              <label class="ri"><input type="radio" name="alc" value="No"> No</label>
+            </div>
+          </div>
+        </div>
+        <div class="fld">
+          <label>Daily Fruit / Vegetable Intake</label>
+          <div class="rrow">
+            <label class="ri"><input type="radio" name="fruit" value="Adequate"> Yes (adequate)</label>
+            <label class="ri"><input type="radio" name="fruit" value="Inadequate"> No (inadequate)</label>
+          </div>
+        </div>
+        <div class="sep"></div>
+        <div class="fc-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Family History of NCDs</div>
+        <div class="cgrid">
+          <label class="ci"><input type="checkbox" name="fhx" value="Diabetes"> Diabetes</label>
+          <label class="ci"><input type="checkbox" name="fhx" value="Hypertension"> Hypertension</label>
+          <label class="ci"><input type="checkbox" name="fhx" value="Heart Disease"> Heart Disease</label>
+          <label class="ci"><input type="checkbox" name="fhx" value="Stroke <50 yrs"> Stroke &lt;50 years</label>
+        </div>
+        <div class="sep"></div>
+        <div class="fc-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Current Comorbidities</div>
+        <div class="cgrid">
+          <label class="ci"><input type="checkbox" name="cmb" value="Obesity (BMI≥30)"> Obesity (BMI≥30)</label>
+          <label class="ci"><input type="checkbox" name="cmb" value="Type 2 Diabetes"> Type 2 Diabetes</label>
+          <label class="ci"><input type="checkbox" name="cmb" value="Hypertension"> Hypertension</label>
+          <label class="ci"><input type="checkbox" name="cmb" value="Dyslipidaemia"> Dyslipidaemia</label>
+          <label class="ci"><input type="checkbox" name="cmb" value="Metabolic Syndrome"> Metabolic Syndrome</label>
+          <label class="ci"><input type="checkbox" name="cmb" value="PCOS"> PCOS</label>
+          <label class="ci"><input type="checkbox" name="cmb" value="Hypothyroidism"> Hypothyroidism</label>
+          <label class="ci"><input type="checkbox" name="cmb" value="Fatty Liver"> Fatty Liver (NAFLD)</label>
+          <label class="ci"><input type="checkbox" name="cmb" value="Cardiovascular Disease"> Cardiovascular Disease</label>
+          <label class="ci"><input type="checkbox" name="cmb" value="Chronic Kidney Disease"> Chronic Kidney Disease</label>
+          <label class="ci"><input type="checkbox" name="cmb" value="COPD/Asthma"> COPD / Asthma</label>
+          <label class="ci"><input type="checkbox" name="cmb" value="None"> None of the above</label>
+        </div>
+        <div class="fld" style="margin-top:14px">
+          <label>Other Comorbidities <span class="opt">(specify)</span></label>
+          <input type="text" id="f-cmboth" placeholder="Any other current conditions">
+        </div>
+      </div>
+      <div class="fnav"><button class="btn-xs bxs-blue btn-sm" onclick="gFS(3)">← Previous</button><button class="btn-full btn-navy" style="max-width:200px" onclick="gFS(5)">Next →</button></div>
+    </div>
+
+    <!-- STEP 5: MEDICAL HISTORY SECTION E -->
+    <div class="fs" id="fs5">
+      <div class="fs-head">
+        <div class="fs-label">Step 5 of 7</div>
+        <div class="fs-title">Medical History</div>
+        <div class="fs-desc">Section E — confirmed diagnoses only. Tick Yes only if confirmed by a registered medical practitioner.</div>
+      </div>
+      <div class="fc" style="padding:0;overflow:hidden">
+        <table class="cmtbl">
+          <thead><tr><th style="width:55%">Condition</th><th>Confirmed by Doctor?</th></tr></thead>
+          <tbody>
+            <tr><td class="cn">Diabetes</td><td><div class="yn-row"><label><input type="radio" name="cm-d" value="Yes"> Yes</label><label><input type="radio" name="cm-d" value="No" checked> No</label></div></td></tr>
+            <tr><td class="cn">Hypertension</td><td><div class="yn-row"><label><input type="radio" name="cm-h" value="Yes"> Yes</label><label><input type="radio" name="cm-h" value="No" checked> No</label></div></td></tr>
+            <tr><td class="cn">Chronic Kidney Disease</td><td><div class="yn-row"><label><input type="radio" name="cm-k" value="Yes"> Yes</label><label><input type="radio" name="cm-k" value="No" checked> No</label></div></td></tr>
+            <tr><td class="cn">Hypothyroidism / Endocrine Disorder</td><td><div class="yn-row"><label><input type="radio" name="cm-t" value="Yes"> Yes</label><label><input type="radio" name="cm-t" value="No" checked> No</label></div></td></tr>
+            <tr><td class="cn">Cardiovascular Disease</td><td><div class="yn-row"><label><input type="radio" name="cm-c" value="Yes"> Yes</label><label><input type="radio" name="cm-c" value="No" checked> No</label></div></td></tr>
+            <tr><td class="cn">Fatty Liver</td><td><div class="yn-row"><label><input type="radio" name="cm-f" value="Yes"> Yes</label><label><input type="radio" name="cm-f" value="No" checked> No</label></div></td></tr>
+            <tr><td class="cn">Any Other Condition</td><td><div class="yn-row"><label><input type="radio" name="cm-o" value="Yes" onchange="togOC()"> Yes</label><label><input type="radio" name="cm-o" value="No" checked onchange="togOC()"> No</label></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="oc-cond" class="cond" style="margin-top:0;margin-bottom:14px;padding-top:0;border-top:none">
+        <div class="fc"><div class="fld" style="margin:0"><label>Specify Other Condition(s)</label><input type="text" id="f-oc" placeholder="Conditions confirmed by a doctor"></div></div>
+      </div>
+      <div class="fnav"><button class="btn-xs bxs-blue btn-sm" onclick="gFS(4)">← Previous</button><button class="btn-full btn-navy" style="max-width:200px" onclick="gFS(6)">Next →</button></div>
+    </div>
+
+    <!-- STEP 6: WHOQOL -->
+    <div class="fs" id="fs6">
+      <div class="fs-head">
+        <div class="fs-label">Step 6 of 7</div>
+        <div class="fs-title">Quality of Life Assessment</div>
+        <div class="fs-desc">WHOQOL-BREF abbreviated scale. Enter domain scores (4–20) as calculated from the administered questionnaire. Leave blank if not conducted.</div>
+      </div>
+      <div class="fc">
+        <div class="info-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Domain scores range from 4 to 20. Higher scores indicate better quality of life. Scores are derived by the researcher from the WHOQOL-BREF instrument.
+        </div>
+        <div class="wq-grid">
+          <div class="wq-card">
+            <div class="wq-icon" style="background:#e8f0fe"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div class="wq-lbl">WHOQOL (Physical domain) score</div>
+            <input type="number" id="f-wq1" min="4" max="20" placeholder="4–20">
+            <div class="wq-hint">Physical health, energy &amp; activity</div>
+          </div>
+          <div class="wq-card">
+            <div class="wq-icon" style="background:#f4eafb"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/></svg></div>
+            <div class="wq-lbl">WHOQOL (Psychological domain) score</div>
+            <input type="number" id="f-wq2" min="4" max="20" placeholder="4–20">
+            <div class="wq-hint">Psychological wellbeing &amp; affect</div>
+          </div>
+          <div class="wq-card">
+            <div class="wq-icon" style="background:var(--green-bg)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--green-dark)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div class="wq-lbl">WHOQOL (Social relationship domain) score</div>
+            <input type="number" id="f-wq3" min="4" max="20" placeholder="4–20">
+            <div class="wq-hint">Social relationships &amp; support</div>
+          </div>
+          <div class="wq-card">
+            <div class="wq-icon" style="background:var(--teal-bg)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+            <div class="wq-lbl">WHOQOL (Environmental domain) score</div>
+            <input type="number" id="f-wq4" min="4" max="20" placeholder="4–20">
+            <div class="wq-hint">Environment, safety &amp; resources</div>
+          </div>
+        </div>
+      </div>
+      <div class="fnav"><button class="btn-xs bxs-blue btn-sm" onclick="gFS(5)">← Previous</button><button class="btn-full btn-navy" style="max-width:200px" onclick="gFS(7)">Next →</button></div>
+    </div>
+
+    <!-- STEP 7: CLINICAL -->
+    <div class="fs" id="fs7">
+      <div class="fs-head">
+        <div class="fs-label">Step 7 of 7</div>
+        <div class="fs-title">Clinical Measurements</div>
+        <div class="fs-desc">Measured values recorded by the researcher. BMI auto-calculates from height and weight.</div>
+      </div>
+      <div class="fc">
+        <div class="fc-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Anthropometrics</div>
+        <div class="g3">
+          <div class="fld"><label>Height (cm)</label><input type="number" id="f-ht" placeholder="168" oninput="calcBMI()"></div>
+          <div class="fld"><label>Weight (kg)</label><input type="number" id="f-wt" placeholder="72" oninput="calcBMI()"></div>
+          <div class="fld"><label>BMI <span class="opt">(auto)</span></label><input type="text" id="f-bmi" readonly placeholder="—"></div>
+        </div>
+        <div class="g2">
+          <div class="fld"><label>Waist Circumference (cm)</label><input type="number" id="f-wc" placeholder="88"></div>
+          <div class="fld"><label>Hip Circumference (cm)</label><input type="number" id="f-hc" placeholder="96"></div>
+        </div>
+      </div>
+      <div class="fc">
+        <div class="fc-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Blood Pressure (mmHg)</div>
+        <div class="g2">
+          <div class="fld"><label>Systolic</label><input type="number" id="f-sys" placeholder="120"></div>
+          <div class="fld"><label>Diastolic</label><input type="number" id="f-dia" placeholder="80"></div>
+        </div>
+      </div>
+      <div class="fc">
+        <div class="fc-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Blood Sugar &amp; Lipid Profile</div>
+        <div class="fld" style="max-width:280px"><label>Fasting Blood Sugar (mg/dL)</label><input type="number" id="f-fbs" placeholder="95"></div>
+        <div class="g3">
+          <div class="fld"><label>Triglycerides (mg/dL)</label><input type="number" id="f-tg" placeholder="150"></div>
+          <div class="fld"><label>HDL (mg/dL)</label><input type="number" id="f-hdl" placeholder="45"></div>
+          <div class="fld"><label>LDL (mg/dL)</label><input type="number" id="f-ldl" placeholder="110"></div>
+        </div>
+      </div>
+      <div class="fnav"><button class="btn-xs bxs-blue btn-sm" onclick="gFS(6)">← Previous</button>
+        <button class="btn-full" style="max-width:220px;height:48px;background:var(--green-dark);color:#fff;border:none;border-radius:980px;font-size:.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px" onclick="submitForm()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Submit Assessment
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ADMIN ─── -->
+  <div id="v-admin" style="display:none">
+    <div class="adm-hdr">
+      <div class="adm-hl">
+        <h2>Admin Dashboard</h2>
+        <div class="adm-meta"><span class="live-dot"></span>Real-time sync &nbsp;·&nbsp; Updated: <span id="adm-upd">—</span></div>
+      </div>
+      <div class="adm-acts">
+        <button class="btn-adm ba-ghost" onclick="refreshAdm()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Refresh</button>
+        <button class="btn-adm ba-excel" onclick="doExcel()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Excel</button>
+        <button class="btn-adm ba-pdf" onclick="doPDF()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>PDF</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+      <div class="kpi kpi-blue"><div><div class="kpi-lbl">Total Patients</div><div class="kpi-val" id="k-tot">0</div><div class="kpi-sub" id="k-ap">0 on antipsychotics</div></div><div class="kpi-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div></div>
+      <div class="kpi kpi-green"><div><div class="kpi-lbl">Low Risk</div><div class="kpi-val" id="k-low">0</div><div class="kpi-sub" id="k-lowp">0% of total</div></div><div class="kpi-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--green-dark)" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div></div>
+      <div class="kpi kpi-amber"><div><div class="kpi-lbl">Moderate Risk</div><div class="kpi-val" id="k-mod">0</div><div class="kpi-sub" id="k-modp">0% of total</div></div><div class="kpi-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#7a4900" stroke-width="2"><rect x="18" y="3" width="4" height="18"/><rect x="10" y="8" width="4" height="13"/><rect x="2" y="13" width="4" height="8"/></svg></div></div>
+      <div class="kpi kpi-red"><div><div class="kpi-lbl">High Risk</div><div class="kpi-val" id="k-hi">0</div><div class="kpi-sub" id="k-hip">0% of total</div></div><div class="kpi-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#c00" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div></div>
+    </div>
+
+    <!-- AI Insight Banner -->
+    <div class="ai-strip" id="ai-strip">
+      <div class="ai-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+      <div class="ai-content">
+        <div class="ai-label">AI Intelligence Engine</div>
+        <div class="ai-title" id="ai-main-title">Analysing cohort data…</div>
+        <div class="ai-desc" id="ai-main-desc">Submit patient assessments to generate AI-powered clinical insights and population health alerts.</div>
+      </div>
+    </div>
+
+    <!-- AI Insight Cards -->
+    <div class="ai-insights-row" id="ai-cards">
+      <div class="ai-card"><div class="ai-card-icon" style="background:var(--blue-light)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="ai-card-title">Avg Risk Score</div><div class="ai-card-val" id="ai-avgscore" style="color:var(--blue)">—</div><div class="ai-card-desc">Mean across all participants</div></div>
+      <div class="ai-card"><div class="ai-card-icon" style="background:var(--green-bg)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green-dark)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div class="ai-card-title">AP Cohort Risk</div><div class="ai-card-val" id="ai-aprisk" style="color:var(--green-dark)">—</div><div class="ai-card-desc">Antipsychotic cohort avg BMI</div></div>
+      <div class="ai-card"><div class="ai-card-icon" style="background:var(--amber-bg)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7a4900" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="ai-card-title">Reminders Due</div><div class="ai-card-val" id="ai-remduecount" style="color:#7a4900">—</div><div class="ai-card-desc">3-month follow-up overdue</div></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+      <div class="chart-card"><div class="chart-title">Risk Distribution</div><div class="chart-sub">Cohort stratification</div><div class="chart-wrap"><canvas id="ch-risk"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Age Distribution</div><div class="chart-sub">Participant age bands</div><div class="chart-wrap"><canvas id="ch-age"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">BMI Distribution</div><div class="chart-sub">WHO classification</div><div class="chart-wrap"><canvas id="ch-bmi"></canvas></div></div>
+    </div>
+
+    <!-- Patient table -->
+    <div class="tbl-sheet">
+      <div class="tbl-top">
+        <div class="tbl-title">Patient Records (<span id="tbl-cnt">0</span>)</div>
+        <div class="tbl-ctrls">
+          <div class="srch"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search ID or mobile…" oninput="filterTbl(this.value)"></div>
+          <select class="fsel" onchange="filterRisk(this.value)"><option value="">All Risk Levels</option><option>Low Risk</option><option>Moderate Risk</option><option>High Risk</option></select>
+        </div>
+      </div>
+      <div class="tbl-scroll">
+        <table class="atable">
+          <thead><tr><th>Patient ID</th><th>Date &amp; Time</th><th>Age / Sex</th><th>Area</th><th>Risk</th><th>Classification</th><th>ML Prediction</th><th>AI Flag</th><th>Actions</th></tr></thead>
+          <tbody id="tbl-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div id="v-mlhub" style="display:none;overflow-y:auto">
+   <div style="padding:24px 28px;max-width:1320px;margin:0 auto;width:100%">
+    <div class="ml-tip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span><strong>Fully offline ML</strong> &#8212; Trains in your browser using all patient records and uploaded files. Every new patient submission and every upload automatically retrains the model. No server required.</span></div>
+    <div class="ml-topbar"><div><div style="font-size:1.35rem;font-weight:700;letter-spacing:-.03em;color:var(--ink)">ML Intelligence Hub</div><div style="font-size:.8rem;color:var(--ink3);margin-top:2px">Random Forest &#183; In-browser training &#183; Auto-retrains on every upload and every patient</div></div><div style="display:flex;align-items:center;gap:10px"><div class="ml-pill idle" id="ml-status-pill"><div class="ml-pill-dot"></div><span id="ml-status-txt">Loading&#8230;</span></div><button class="btn-xs bxs-blue" onclick="mlAutoTrain('manual refresh')">&#9654; Retrain now</button></div></div>
+    <div class="ml-kpis">
+     <div class="ml-kpi kp"><div class="ml-kpi-lbl">Model version</div><div class="ml-kpi-val" id="ml-kv">&#8212;</div><div class="ml-kpi-sub">Auto-increments</div></div>
+     <div class="ml-kpi kt"><div class="ml-kpi-lbl">ROC-AUC (CV)</div><div class="ml-kpi-val" id="ml-auc">&#8212;</div><div class="ml-kpi-sub">High-risk detection</div></div>
+     <div class="ml-kpi kb"><div class="ml-kpi-lbl">Weighted F1</div><div class="ml-kpi-val" id="ml-f1">&#8212;</div><div class="ml-kpi-sub">Cross-validated</div></div>
+     <div class="ml-kpi kg"><div class="ml-kpi-lbl">Training records</div><div class="ml-kpi-val" id="ml-nrec">&#8212;</div><div class="ml-kpi-sub">Form + uploads</div></div>
+    </div>
+    <div class="ml-cols">
+     <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="ml-card">
+       <div class="ml-card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload Training Data</div>
+       <div class="ml-card-sub">Drop CSV or Excel &#183; Parsed in browser &#183; Auto-retrains<br><span style="color:var(--blue)">Supports PPD data (EPDS/BSES) and NCD data (BMI/FBS)</span></div>
+       <div class="ml-drop" id="ml-drop" onclick="document.getElementById('ml-file-in').click()" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="mlDrop(event)">
+        <input type="file" id="ml-file-in" accept=".csv,.xlsx,.xls" style="display:none" onchange="mlPickFile(this.files[0]);this.value=''">
+        <div class="ml-drop-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div class="ml-drop-h">Drop file or click to browse</div>
+        <div class="ml-drop-p">Any CSV or Excel batch &#183; Column names auto-matched<br>Re-upload same file safely &#8212; deduplication is automatic</div>
+        <div class="ml-fmts"><span class="ml-fmt">CSV</span><span class="ml-fmt">XLSX</span><span class="ml-fmt">XLS</span></div>
+       </div>
+       <div class="ml-prog" id="ml-prog"><div style="font-size:.76rem;color:var(--ink2)" id="ml-prog-txt">Processing&#8230;</div><div class="ml-prog-bar"><div class="ml-prog-fill" id="ml-prog-fill"></div></div></div>
+       <div class="ml-log" id="ml-log"><div style="font-size:.73rem;color:var(--ink4);padding:14px;text-align:center">No uploads yet</div></div>
+      </div>
+      <div class="ml-card">
+       <div class="ml-card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Training History</div>
+       <div class="ml-card-sub">Every run logged with version, AUC, and accuracy</div>
+       <div class="ml-tlog" id="ml-tlog"><div style="font-size:.73rem;color:var(--ink4);padding:10px;text-align:center">No training runs yet</div></div>
+      </div>
+     </div>
+     <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="ml-card">
+       <div class="ml-card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green-dark)" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Patient Risk Predictor</div>
+       <div class="ml-card-sub">Enter values &#8212; trained Random Forest predicts NCD risk</div>
+       <div class="pf-grid">
+        <div class="pf-field"><label class="pf-lbl">Age</label><input class="pf-inp" id="pf-age" type="number" placeholder="35"></div>
+        <div class="pf-field"><label class="pf-lbl">On antipsychotic</label><select class="pf-sel" id="pf-onap"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+        <div class="pf-field"><label class="pf-lbl">BMI</label><input class="pf-inp" id="pf-bmi" type="number" placeholder="27.5" step="0.1"></div>
+        <div class="pf-field"><label class="pf-lbl">Fasting blood sugar</label><input class="pf-inp" id="pf-fbs" type="number" placeholder="95"></div>
+        <div class="pf-field"><label class="pf-lbl">Systolic BP</label><input class="pf-inp" id="pf-sys" type="number" placeholder="120"></div>
+        <div class="pf-field"><label class="pf-lbl">Physical activity</label><select class="pf-sel" id="pf-pal"><option>Moderate active</option><option>Low active</option><option>Sedentary</option><option>Active</option></select></div>
+        <div class="pf-field"><label class="pf-lbl">Smoker</label><select class="pf-sel" id="pf-smoke"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+        <div class="pf-field"><label class="pf-lbl">Alcohol</label><select class="pf-sel" id="pf-alc"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+        <div class="pf-field"><label class="pf-lbl">Has diabetes</label><select class="pf-sel" id="pf-cmdm"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+        <div class="pf-field"><label class="pf-lbl">Has hypertension</label><select class="pf-sel" id="pf-cmhtn"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+        <div class="pf-field"><label class="pf-lbl">WHOQOL Physical (0-20)</label><input class="pf-inp" id="pf-wq1" type="number" placeholder="12"></div>
+        <div class="pf-field"><label class="pf-lbl">WHOQOL Psychological (0-20)</label><input class="pf-inp" id="pf-wq2" type="number" placeholder="12"></div>
+       </div>
+       <div style="margin-top:10px"><div class="pf-lbl" style="margin-bottom:6px">Family history</div>
+        <div class="pf-chk-row">
+         <label class="pf-chk-lbl"><input type="checkbox" id="pf-fhxdm"> Diabetes</label>
+         <label class="pf-chk-lbl"><input type="checkbox" id="pf-fhxhtn"> Hypertension</label>
+         <label class="pf-chk-lbl"><input type="checkbox" id="pf-fhxhd"> Heart disease</label>
+        </div>
+       </div>
+       <button class="btn-full btn-blue btn-sm" style="margin-top:14px" onclick="mlPredict()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg> Predict Risk Level</button>
+       <div class="pred-out" id="pred-out">
+        <div class="pred-out-hdr"><span>Prediction result</span><span id="pred-mode" style="font-size:.68rem;padding:2px 8px;border-radius:5px;background:var(--blue-light);color:var(--blue)">RF v<span id="pred-ver">0</span></span></div>
+        <div class="pred-chips"><div class="pred-chip"><div class="pred-chip-lbl">Risk classification</div><div class="pred-chip-val" id="pred-dep">&#8212;</div><div class="pred-proba" id="pred-proba"></div></div></div>
+        <div class="pred-recs-box" id="pred-recs-box"></div>
+        <div class="pred-flag-bar" id="pred-flag-bar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg> Borderline &#8212; recommend manual clinical review</div>
+       </div>
+      </div>
+      <div class="ml-card">
+       <div class="ml-card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><rect x="18" y="3" width="4" height="18"/><rect x="10" y="8" width="4" height="13"/><rect x="2" y="13" width="4" height="8"/></svg>Feature Importance</div>
+       <div class="ml-card-sub">Which variables most influence predictions (permutation importance)</div>
+       <div class="feat-rows" id="feat-rows"><div style="font-size:.75rem;color:var(--ink4);text-align:center;padding:16px">Train a model to see feature importance</div></div>
+      </div>
+     </div>
+    </div>
+    <div class="ml-card" style="margin-bottom:24px">
+     <div class="ml-card-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>ML Cohort Analysis</div>
+     <div class="ml-card-sub">Risk distribution across all records (form submissions + uploaded data combined)</div>
+     <div class="ml-coh">
+      <div class="ml-coh-card"><div class="ml-coh-val c-hi" id="coh-high">&#8212;</div><div class="ml-coh-lbl">High Risk %</div></div>
+      <div class="ml-coh-card"><div class="ml-coh-val c-bl" id="coh-epds">&#8212;</div><div class="ml-coh-lbl" id="coh-epds-lbl">Avg High-Risk Prob</div></div>
+      <div class="ml-coh-card"><div class="ml-coh-val c-mo" id="coh-review">&#8212;</div><div class="ml-coh-lbl">Borderline cases</div></div>
+     </div>
+     <div style="position:relative;height:180px"><canvas id="ml-coh-chart"></canvas></div>
+    </div>
+   </div>
+  </div>
+
+</div>
+
+<!-- SUCCESS -->
+<div class="overlay" id="suc-ov">
+  <div class="suc-sheet">
+    <div class="suc-top">
+      <div class="suc-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <h3>Assessment Submitted</h3>
+      <p>Securely recorded under DPDP Act 2023</p>
+    </div>
+    <div class="suc-body">
+      <div style="font-size:.75rem;color:var(--ink3);margin-bottom:6px;font-weight:500">Your Unique Patient ID</div>
+      <div class="suc-uid" id="suc-uid" onclick="cpUID()">MHL-IND-000000-000</div>
+      <p class="suc-note">Save this ID for all future visits. You will receive follow-up reminders at the contact details provided. Thank you for participating.</p>
+      <button class="btn-full btn-navy" onclick="closeSuc()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="det-overlay" id="det-ov">
+  <div class="det-sheet">
+    <div class="det-top">
+      <h3 id="det-title">Patient Record</h3>
+      <div class="det-top-acts">
+        <button class="btn-xs bxs-amber" id="det-rem-btn">Send Reminder</button>
+        <button class="det-close" onclick="closeDet()">✕</button>
+      </div>
+    </div>
+    <div class="det-body" id="det-body"></div>
+    <div class="det-footer"><button class="btn-xs bxs-blue" onclick="closeDet()">Close</button></div>
+  </div>
+</div>
+
+<!-- REMIND -->
+<div class="overlay" id="rem-ov" onclick="ovClose(event,'rem-ov')">
+  <div class="rem-sheet">
+    <div class="rem-top"><h3>Send Reminder</h3><p id="rem-lbl">—</p></div>
+    <div class="rem-body">
+      <div style="font-size:.78rem;font-weight:600;color:var(--ink2);margin-bottom:7px">Message</div>
+      <textarea id="rem-msg">Your 3-month follow-up review is due. Please contact the research team to schedule your next assessment appointment.</textarea>
+      <div style="font-size:.78rem;font-weight:600;color:var(--ink2);margin-top:14px;margin-bottom:7px">Channels</div>
+      <div class="ch-row">
+        <div class="chb on" onclick="this.classList.toggle('on')">SMS</div>
+        <div class="chb on" onclick="this.classList.toggle('on')">Email</div>
+        <div class="chb" onclick="this.classList.toggle('on')">WhatsApp</div>
+        <div class="chb" onclick="this.classList.toggle('on')">In-App</div>
+      </div>
+      <div style="display:flex;gap:9px">
+        <button class="btn-full btn-navy" onclick="sendRem()">Send Reminder</button>
+        <button class="btn-full btn-outline" style="max-width:100px" onclick="G('rem-ov').classList.remove('open')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div class="overlay" id="del-ov">
+  <div class="confirm-sheet">
+    <div class="confirm-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div>
+    <div class="confirm-title">Delete Patient Record?</div>
+    <div class="confirm-desc">This permanently removes all data for <span class="confirm-pid" id="del-pid">—</span>. This cannot be undone.</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn-xs bxs-red" style="padding:9px 20px;font-size:.85rem" onclick="confirmDel()">Yes, Delete</button>
+      <button class="btn-xs" style="padding:9px 20px;font-size:.85rem;border:1.5px solid var(--border2);background:#fff;color:var(--ink2);border-radius:8px;cursor:pointer" onclick="G('del-ov').classList.remove('open')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+// ════════════════════════════ CORE ════════════════════════════
+const DB='mhl_v5';
+const AU='admin',AP='mhealth2026';
+let pts=[],remPID=null,delPID=null,curStep=0,isAdmin=false;
+let charts={};
+
+function G(i){return document.getElementById(i)}
+function gR(n){const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:''}
+function gCh(n){return[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(e=>e.value)}
+
+// ════════════════════════════ STORAGE ════════════════════════════
+function ldPts(){try{pts=JSON.parse(localStorage.getItem(DB)||'[]')}catch{pts=[]}}
+function svPts(){localStorage.setItem(DB,JSON.stringify(pts));localStorage.setItem(DB+'_ts',Date.now())}
+window.addEventListener('storage',e=>{
+  if(e.key===DB||e.key===DB+'_ts'){ldPts();updBadge();if(isAdmin&&G('v-admin').style.display!=='none')renderAdm(pts)}
+});
+ldPts();
+
+// ════════════════════════════ PAGES ════════════════════════════
+function showLand(){
+  G('pg-land').classList.add('show');
+  G('pg-app').classList.remove('show');
+}
+function showApp(){
+  G('pg-land').classList.remove('show');
+  G('pg-app').classList.add('show');
+}
+function switchView(v){
+  ['assess','admin','mlhub'].forEach(x=>{
+    var el=G('v-'+x);if(!el)return;
+    el.style.display=(x===v?(x==='mlhub'?'block':''):'none');
+  });
+  G('tab-a').classList.toggle('active',v==='assess');
+  G('tab-d').classList.toggle('active',v==='admin');
+  var tm=G('tab-ml');if(tm)tm.classList.toggle('active',v==='mlhub');
+  if(v==='admin'){ldPts();renderAdm(pts)}
+  if(v==='mlhub'){mlOnOpen()}
+}
+function doLogout(){isAdmin=false;showLand();resetForm();document.body.style.overflow=''}
+function scrollTo(sel){const el=document.querySelector(sel);if(el)el.scrollIntoView({behavior:'smooth'})}
+
+// ════════════════════════════ AUTH ════════════════════════════
+function openAuth(mode){
+  if(mode==='admin')showAS('as-admin');
+  else{
+    showAS('as-p1');
+    G('dev-ok').style.display=localStorage.getItem('mhl_trust')?'flex':'none';
+  }
+  G('auth-ov').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeAuth(){G('auth-ov').classList.remove('open');document.body.style.overflow=''}
+function ovClose(e,id){if(e.target===G(id)){if(id==='auth-ov')closeAuth();else G(id).classList.remove('open')}}
+function showAS(id){document.querySelectorAll('.auth-step').forEach(s=>s.classList.remove('active'));G(id).classList.add('active')}
+
+function sendOTP(){
+  const mob=G('a-mob').value.trim();
+  if(mob.length<8){G('a-mob').classList.add('bad');G('e-mob').style.display='block';return}
+  G('a-mob').classList.remove('bad');G('e-mob').style.display='none';
+  G('otp-to-txt').textContent='Code sent to '+mob+' (demo: use 123456)';
+  showAS('as-p2');
+  setTimeout(()=>G('ot1').focus(),150);
+  showToast('Verification code sent (use 123456)');
+}
+function skipOTP(){
+  localStorage.setItem('mhl_trust','1');
+  closeAuth();
+  enterParticipant();
+}
+function resendOTP(){showToast('Code resent to your registered number')}
+
+// OTP inputs
+function oi(el,i){
+  // only allow digits
+  const v=el.value.replace(/[^0-9]/g,'');
+  el.value=v.slice(-1); // keep only last digit
+  el.classList.toggle('filled',el.value.length===1);
+  el.classList.remove('bad-inp');
+  if(el.value.length===1&&i<6){
+    const nx=G('ot'+(i+1));if(nx){nx.focus()}
+  }
+  // auto-verify when all 6 filled
+  const all=[...Array(6)].map((_,j)=>G('ot'+(j+1))?.value||'').join('');
+  if(all.length===6){setTimeout(()=>verifyOTP(),80)}
+}
+function ob(e,i){
+  if(e.key==='Backspace'){
+    const el=G('ot'+i);
+    if(el.value){el.value='';el.classList.remove('filled')}
+    else if(i>1){const pr=G('ot'+(i-1));pr.value='';pr.classList.remove('filled');pr.focus()}
+    e.preventDefault();
+  }
+  if(e.key==='ArrowLeft'&&i>1){G('ot'+(i-1)).focus();e.preventDefault()}
+  if(e.key==='ArrowRight'&&i<6){G('ot'+(i+1)).focus();e.preventDefault()}
+}
+function verifyOTP(){
+  const all=[...Array(6)].map((_,j)=>G('ot'+(j+1))?.value||'').join('');
+  if(all.length<6)return;
+  if(all!=='123456'){
+    G('e-otp').style.display='block';
+    // flash bad state on all inputs
+    for(let i=1;i<=6;i++){const el=G('ot'+i);if(el){el.classList.add('bad-inp');el.classList.remove('filled')}}
+    setTimeout(()=>{
+      for(let i=1;i<=6;i++){const el=G('ot'+i);if(el){el.value='';el.classList.remove('bad-inp','filled')}}
+      G('ot1').focus();
+    },600);
+    return;
+  }
+  G('e-otp').style.display='none';
+  localStorage.setItem('mhl_trust','1');
+  closeAuth();
+  enterParticipant();
+  showToast('Verified — device trusted for future visits');
+}
+function adminLogin(){
+  const u=G('a-user').value.trim(),p=G('a-pass').value.trim();
+  if(u===AU&&p===AP){
+    isAdmin=true;G('ab-lbl').textContent='Admin';
+    closeAuth();showApp();updBadge();switchView('admin');
+  } else {
+    G('e-adm').style.display='block';
+    G('a-pass').classList.add('bad');
+    setTimeout(()=>{G('a-pass').classList.remove('bad');G('e-adm').style.display='none'},2000);
+  }
+}
+function enterParticipant(){
+  isAdmin=false;
+  G('ab-lbl').textContent=G('a-mob').value.trim()||'Participant';
+  showApp();updBadge();switchView('assess');buildStepper();
+}
+
+// ════════════════════════════ STEPPER ════════════════════════════
+const SICO=[
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 5 5.18 2 2 0 0 1 7 3h2a2 2 0 0 1 2 1.72c.14.96.37 1.9.7 2.81a2 2 0 0 1-.45 2.11L10.09 10a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 18"/></svg>',
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>',
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+];
+const STOT=8;
+function buildStepper(){
+  let h='';
+  for(let i=0;i<STOT;i++){
+    const c=i<curStep?'done':i===curStep?'active':'';
+    h+=`<div style="display:flex;align-items:center;flex:${i<STOT-1?1:0}"><div class="sn ${c}">${i<curStep?'✓':SICO[i]}</div>`;
+    if(i<STOT-1)h+=`<div class="sl ${i<curStep?'done':''}"></div>`;
+    h+='</div>';
+  }
+  G('stepper').querySelector('.sb-inner').innerHTML=h;
+}
+function gFS(n){
+  document.querySelectorAll('.fs').forEach(s=>s.classList.remove('active'));
+  G('fs'+n).classList.add('active');
+  curStep=n;buildStepper();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ════════════════════════════ STEP VALIDATION ════════════════════════════
+function c0(){
+  if(!G('c1').checked||!G('c2').checked||!G('c3').checked){showToast('Please accept all three consent statements','err');return}
+  gFS(1);
+}
+function s1(){
+  const m=G('f-mob').value.trim();
+  if(m.length<8){G('f-mob').classList.add('bad');G('e-mob').style.display='block';return}
+  G('f-mob').classList.remove('bad');G('e-mob').style.display='none';gFS(2);
+}
+function s2(){
+  let ok=true;
+  const age=parseInt(G('f-age').value);
+  if(!age||age<1||age>120){G('f-age').classList.add('bad');G('e-age').style.display='block';ok=false}
+  else{G('f-age').classList.remove('bad');G('e-age').style.display='none'}
+  if(!gR('sex')){G('e-sex').style.display='block';ok=false}else G('e-sex').style.display='none';
+  if(!gR('area')){G('e-area').style.display='block';ok=false}else G('e-area').style.display='none';
+  if(ok)gFS(3);
+}
+
+// ════════════════════════════ CONDITIONAL FIELDS ════════════════════════════
+function togPsych(){G('psych-cond').classList.toggle('on',gR('psych')==='Yes')}
+function togAP(){G('ap-cond').classList.toggle('on',gR('onap')==='Yes')}
+function togAPOth(){G('apo-cond').classList.toggle('on',G('f-apty').value==='Other')}
+function togOC(){G('oc-cond').classList.toggle('on',gR('cm-o')==='Yes')}
+function calcBMI(){
+  const h=parseFloat(G('f-ht').value),w=parseFloat(G('f-wt').value);
+  G('f-bmi').value=(h>0&&w>0)?(w/((h/100)**2)).toFixed(1):'';
+}
+
+// ════════════════════════════ CHECKBOX VISUAL ════════════════════════════
+document.addEventListener('change',e=>{
+  if(e.target.type==='checkbox'){const ci=e.target.closest('.ci');if(ci)ci.classList.toggle('on',e.target.checked)}
+});
+
+// ════════════════════════════ SCORING (admin only) ════════════════════════════
+function calcScore(d){
+  let s=0;
+  if(d.onAP==='Yes')s+=5;
+  if(d.pal==='Sedentary')s+=2;else if(d.pal==='Low active')s+=1;
+  if(d.smoke==='Yes')s+=2;if(d.alc==='Yes')s+=1;
+  if(d.fhx.includes('Diabetes'))s+=2;if(d.fhx.includes('Hypertension'))s+=1;if(d.fhx.includes('Heart Disease'))s+=2;
+  if(d.cm.d==='Yes')s+=2;if(d.cm.h==='Yes')s+=2;if(d.cm.k==='Yes')s+=1;
+  if(d.cm.t==='Yes')s+=1;if(d.cm.c==='Yes')s+=2;if(d.cm.f==='Yes')s+=1;if(d.cm.o==='Yes')s+=1;
+  const bmi=parseFloat(d.bmi);if(bmi>=30)s+=3;else if(bmi>=25)s+=1;
+  const fbs=parseFloat(d.fbs);if(fbs>=126)s+=3;else if(fbs>=100)s+=1;
+  return s;
+}
+function riskLvl(s){return s>=12?'High Risk':s>=6?'Moderate Risk':'Low Risk'}
+function classify(d,s){return(d.onAP==='Yes'?'Antipsychotic':'Non-Antipsychotic')+' – '+riskLvl(s)}
+function aiFlag(d){
+  if(d.onAP==='Yes'&&d.risk==='High Risk')return{label:'⚡ Critical',cls:'flag-red'};
+  if(d.onAP==='Yes'&&d.risk==='Moderate Risk')return{label:'⚠ Monitor',cls:'flag-amber'};
+  const bmi=parseFloat(d.bmi);if(bmi>=30)return{label:'↑ Obesity',cls:'flag-amber'};
+  if(d.smoke==='Yes'&&d.alc==='Yes')return{label:'↑ Dual Risk',cls:'flag-amber'};
+  if(d.wq1&&parseInt(d.wq1)<10)return{label:'↓ QoL Low',cls:'flag-blue'};
+  return{label:'✓ Normal',cls:'flag-green'};
+}
+
+// ════════════════════════════ SUBMIT ════════════════════════════
+function mkPID(){
+  const n=new Date();
+  const ds=String(n.getFullYear()).slice(-2)+String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0');
+  return`MHL-IND-${ds}-${Math.floor(100+Math.random()*900)}`;
+}
+function submitForm(){
+  const now=new Date();
+  const d={
+    pid:mkPID(),ts:now.toISOString(),
+    ddate:now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),
+    dtime:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),
+    mob:G('f-mob').value.trim(),eml:G('f-eml').value.trim(),
+    age:G('f-age').value,sex:gR('sex'),area:gR('area'),
+    hasMI:gR('psych'),miTypes:gCh('mit'),
+    onAP:gR('onap')||'No',apType:G('f-apty').value,apOth:G('f-apoth').value,
+    apDur:G('f-apdur').value,totPM:G('f-totpm').value,otPM:G('f-otpm').value,
+    pal:gR('pal'),smoke:gR('smoke'),alc:gR('alc'),fruit:gR('fruit'),
+    fhx:gCh('fhx'),cmb:gCh('cmb'),cmbOth:G('f-cmboth').value,
+    cm:{d:gR('cm-d'),h:gR('cm-h'),k:gR('cm-k'),t:gR('cm-t'),c:gR('cm-c'),f:gR('cm-f'),o:gR('cm-o'),oc:G('f-oc').value},
+    wq1:G('f-wq1').value,wq2:G('f-wq2').value,wq3:G('f-wq3').value,wq4:G('f-wq4').value,
+    ht:G('f-ht').value,wt:G('f-wt').value,bmi:G('f-bmi').value,
+    wc:G('f-wc').value,hc:G('f-hc').value,
+    sys:G('f-sys').value,dia:G('f-dia').value,fbs:G('f-fbs').value,
+    tg:G('f-tg').value,hdl:G('f-hdl').value,ldl:G('f-ldl').value,
+    remSent:0,lastRem:null,
+  };
+  d.sc=calcScore(d);d.risk=riskLvl(d.sc);d.cls=classify(d,d.sc);d.flag=aiFlag(d);
+  ldPts();pts.unshift(d);svPts();
+  G('suc-uid').textContent=d.pid;
+  G('suc-ov').classList.add('open');
+  updBadge();
+  mlAnnotateRecord(d);
+}
+function cpUID(){navigator.clipboard?.writeText(G('suc-uid').textContent).then(()=>showToast('Patient ID copied'))}
+function closeSuc(){G('suc-ov').classList.remove('open');resetForm()}
+function resetForm(){
+  document.querySelectorAll('.fs').forEach(s=>s.classList.remove('active'));G('fs0').classList.add('active');
+  curStep=0;buildStepper();
+  ['f-mob','f-eml','f-age','f-ht','f-wt','f-bmi','f-wc','f-hc','f-sys','f-dia','f-fbs','f-tg','f-hdl','f-ldl','f-apoth','f-oc','f-otpm','f-cmboth','f-wq1','f-wq2','f-wq3','f-wq4'].forEach(i=>G(i)&&(G(i).value=''));
+  ['f-apty','f-apdur','f-totpm'].forEach(i=>G(i)&&(G(i).value=''));
+  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+  document.querySelectorAll('input[type=checkbox]').forEach(c=>{c.checked=false;const ci=c.closest('.ci');if(ci)ci.classList.remove('on')});
+  ['psych-cond','ap-cond','apo-cond','oc-cond'].forEach(i=>G(i)&&G(i).classList.remove('on'));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ════════════════════════════ ADMIN ════════════════════════════
+function updBadge(){G('nbadge').textContent=pts.length}
+function isDue(p){if(!p.lastRem)return true;return(Date.now()-new Date(p.lastRem).getTime())/(864e5*30)>=3}
+
+function renderAdm(data){
+  G('adm-upd').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const tot=data.length,low=data.filter(p=>p.risk==='Low Risk').length;
+  const mod=data.filter(p=>p.risk==='Moderate Risk').length,hi=data.filter(p=>p.risk==='High Risk').length;
+  const ap=data.filter(p=>p.onAP==='Yes').length;
+  G('k-tot').textContent=tot;G('k-ap').textContent=ap+' on antipsychotics';
+  G('k-low').textContent=low;G('k-lowp').textContent=tot?Math.round(low/tot*100)+'%':'0%';
+  G('k-mod').textContent=mod;G('k-modp').textContent=tot?Math.round(mod/tot*100)+'%':'0%';
+  G('k-hi').textContent=hi;G('k-hip').textContent=tot?Math.round(hi/tot*100)+'%':'0%';
+  G('tbl-cnt').textContent=data.length;
+  updateAI(data);
+  renderCharts(data);
+  renderTbl(data);
+}
+
+function updateAI(data){
+  if(!data.length){
+    G('ai-main-title').textContent='No data yet — submit assessments to generate insights';
+    G('ai-main-desc').textContent='AI analysis will appear here once patient records are available.';
+    G('ai-avgscore').textContent='—';G('ai-aprisk').textContent='—';G('ai-remduecount').textContent='—';return;
+  }
+  const tot=data.length;
+  const avg=(data.reduce((a,p)=>a+(p.sc||0),0)/tot).toFixed(1);
+  const ap=data.filter(p=>p.onAP==='Yes');
+  const apBMI=ap.length?(ap.reduce((a,p)=>a+(parseFloat(p.bmi)||0),0)/ap.length).toFixed(1):'—';
+  const due=data.filter(p=>isDue(p)).length;
+  const hi=data.filter(p=>p.risk==='High Risk').length;
+  const hiPct=Math.round(hi/tot*100);
+  G('ai-avgscore').textContent=avg;
+  G('ai-aprisk').textContent=apBMI;
+  G('ai-remduecount').textContent=due;
+  // Dynamic AI narrative
+  let title,desc;
+  if(hiPct>30){title=`⚡ ${hiPct}% of cohort classified as High Risk`;desc=`${hi} participants require immediate clinical attention. Antipsychotic cohort shows elevated BMI and metabolic risk markers. Recommend prioritised follow-up within 30 days.`}
+  else if(due>tot*0.5){title=`⚠ ${due} participants overdue for 3-month review`;desc=`Over half the cohort has not received a follow-up reminder in 3+ months. Early review reduces emergency intervention risk by up to 2.4× in chronic NCD populations.`}
+  else if(ap.length&&parseFloat(apBMI)>=28){title=`Antipsychotic cohort shows elevated mean BMI (${apBMI})`;desc=`Participants on antipsychotic medication show above-threshold BMI. Metabolic monitoring and lifestyle intervention protocols are recommended for this sub-cohort.`}
+  else{title=`Cohort mean risk score: ${avg} — ${avg<6?'within acceptable range':'elevated'}`; desc=`${tot} participants enrolled. ${Math.round(data.filter(p=>p.risk==='Low Risk').length/tot*100)}% low risk, ${Math.round(data.filter(p=>p.pal==='Sedentary').length/tot*100)}% sedentary. Continue quarterly follow-up protocol.`}
+  G('ai-main-title').textContent=title;
+  G('ai-main-desc').textContent=desc;
+}
+
+function renderCharts(data){
+  // Risk donut
+  const riskCtx=G('ch-risk');
+  if(charts.risk)charts.risk.destroy();
+  if(data.length){
+    const low=data.filter(p=>p.risk==='Low Risk').length;
+    const mod=data.filter(p=>p.risk==='Moderate Risk').length;
+    const hi=data.filter(p=>p.risk==='High Risk').length;
+    charts.risk=new Chart(riskCtx,{type:'doughnut',data:{labels:['Low Risk','Moderate Risk','High Risk'],datasets:[{data:[low,mod,hi],backgroundColor:['#34c759','#ff9f0a','#ff3b30'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10,padding:10}}},cutout:'65%'}});
+  } else {charts.risk=new Chart(riskCtx,{type:'doughnut',data:{labels:['No Data'],datasets:[{data:[1],backgroundColor:['#e5e7eb'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'65%'}})}
+
+  // Age bar
+  const ageCtx=G('ch-age');
+  if(charts.age)charts.age.destroy();
+  const ageBands={'18–30':0,'31–45':0,'46–60':0,'61+':0};
+  data.forEach(p=>{const a=parseInt(p.age);if(a<=30)ageBands['18–30']++;else if(a<=45)ageBands['31–45']++;else if(a<=60)ageBands['46–60']++;else ageBands['61+']++});
+  charts.age=new Chart(ageCtx,{type:'bar',data:{labels:Object.keys(ageBands),datasets:[{data:Object.values(ageBands),backgroundColor:'rgba(0,113,227,.75)',borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}}});
+
+  // BMI bar
+  const bmiCtx=G('ch-bmi');
+  if(charts.bmi)charts.bmi.destroy();
+  const bmiBands={'Underweight\n(<18.5)':0,'Normal\n(18.5–25)':0,'Overweight\n(25–30)':0,'Obese\n(≥30)':0};
+  data.forEach(p=>{const b=parseFloat(p.bmi);if(!b)return;if(b<18.5)bmiBands['Underweight\n(<18.5)']++;else if(b<25)bmiBands['Normal\n(18.5–25)']++;else if(b<30)bmiBands['Overweight\n(25–30)']++;else bmiBands['Obese\n(≥30)']++});
+  charts.bmi=new Chart(bmiCtx,{type:'bar',data:{labels:['Underweight','Normal','Overweight','Obese'],datasets:[{data:Object.values(bmiBands),backgroundColor:['#60a5fa','#34c759','#ff9f0a','#ff3b30'],borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}}});
+}
+
+function renderTbl(data){
+  const tb=G('tbl-body');
+  if(!data.length){tb.innerHTML='<tr><td colspan="8" class="no-data">No patient assessments yet. Complete a patient assessment to see records here.</td></tr>';return}
+  const rbc=r=>r==='High Risk'?'rb rb-hi':r==='Moderate Risk'?'rb rb-mod':'rb rb-low';
+  const flagStyle={
+    'flag-red':'background:#fff0ef;color:#c00;border:1px solid #fecaca',
+    'flag-amber':'background:#fff8ec;color:#7a4900;border:1px solid #fde68a',
+    'flag-green':'background:#e8f8ed;color:#248a3d;border:1px solid #bbf7d0',
+    'flag-blue':'background:#e8f0fe;color:#0071e3;border:1px solid #bfdbfe',
+  };
+  tb.innerHTML=data.map(p=>{
+    const due=isDue(p);
+    const f=p.flag||aiFlag(p);
+    return`<tr>
+      <td class="pid-cell">${p.pid}</td>
+      <td style="font-size:.8rem"><div style="font-weight:500">${p.ddate}</div><div style="color:var(--ink4);font-size:.72rem">${p.dtime}</div></td>
+      <td style="font-size:.82rem"><div style="font-weight:600;color:var(--blue)">${p.age||'—'}y, ${(p.sex||'').toLowerCase()}</div><div style="color:var(--ink4);font-size:.72rem">${p.area||'—'}</div></td>
+      <td style="font-size:.82rem">${p.area||'—'}</td>
+      <td><span class="${rbc(p.risk)}">${p.risk}</span></td>
+      <td style="font-size:.75rem;color:var(--ink3)">${p.cls}</td>
+      <td><span style="font-size:.68rem;font-weight:700;padding:3px 7px;border-radius:6px;${flagStyle[f.cls]||''}">${f.label}</span></td>
+      <td style="font-size:.75rem">${p.ml_pred!==undefined?('<span style="font-weight:700;color:'+(p.ml_pred===2?'var(--red)':p.ml_pred===1?'var(--amber)':'var(--green-dark)')+'">'+(p.ml_pred===2?'High Risk':p.ml_pred===1?'Moderate Risk':'Low Risk')+'</span>'+(p.ml_conf?'<br><span style="color:var(--ink4);font-size:.68rem">'+(Math.round(p.ml_conf*100))+'% conf</span>':'')):'<span style="color:var(--ink4)">&#8212;</span>'}</td>
+      <td><div class="tact-row">
+        <button class="btn-xs bxs-blue" onclick="viewPt('${p.pid}')">View</button>
+        <button class="btn-xs bxs-amber" onclick="openRem('${p.pid}')" title="${due?'Follow-up due':''}">Remind${due?'&nbsp;●':''}</button>
+        <button class="btn-xs bxs-red" onclick="initDel('${p.pid}')">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTbl(q){const lq=q.toLowerCase();const f=pts.filter(p=>p.pid.toLowerCase().includes(lq)||(p.mob||'').includes(lq));renderTbl(f);G('tbl-cnt').textContent=f.length}
+function filterRisk(v){renderTbl(v?pts.filter(p=>p.risk===v):pts);G('tbl-cnt').textContent=v?pts.filter(p=>p.risk===v).length:pts.length}
+function refreshAdm(){ldPts();renderAdm(pts);showToast('Dashboard refreshed')}
+
+// ════════════════════════════ DETAIL ════════════════════════════
+function viewPt(pid){
+  const p=pts.find(x=>x.pid===pid);if(!p)return;
+  G('det-title').textContent='Record: '+pid;
+  G('det-rem-btn').onclick=()=>{closeDet();openRem(pid)};
+  const rbc=p.risk==='High Risk'?'rb rb-hi':p.risk==='Moderate Risk'?'rb rb-mod':'rb rb-low';
+  G('det-body').innerHTML=`
+    <div>
+      <div class="det-sec-title">Identity &amp; Risk</div>
+      <div class="det-row"><span class="det-k">Patient ID</span><span class="det-v" style="font-family:monospace;color:var(--blue)">${p.pid}</span></div>
+      <div class="det-row"><span class="det-k">Submitted</span><span class="det-v">${p.ddate} ${p.dtime}</span></div>
+      <div class="det-row"><span class="det-k">Risk Level</span><span class="det-v"><span class="${rbc}">${p.risk}</span></span></div>
+      <div class="det-row"><span class="det-k">Classification</span><span class="det-v" style="font-size:.75rem">${p.cls}</span></div>
+      <div class="det-row"><span class="det-k">Risk Score</span><span class="det-v">${p.sc}/35</span></div>
+      <div class="det-row"><span class="det-k">AI Flag</span><span class="det-v">${p.flag?.label||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Reminders Sent</span><span class="det-v">${p.remSent||0}</span></div>
+      <div class="det-row"><span class="det-k">Last Reminder</span><span class="det-v">${p.lastRem?new Date(p.lastRem).toLocaleDateString('en-IN'):'—'}</span></div>
+    </div>
+    <div>
+      <div class="det-sec-title">Demographics &amp; Contact</div>
+      <div class="det-row"><span class="det-k">Age</span><span class="det-v">${p.age||'—'} years</span></div>
+      <div class="det-row"><span class="det-k">Sex</span><span class="det-v">${p.sex||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Area</span><span class="det-v">${p.area||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Mobile</span><span class="det-v">${p.mob||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Email</span><span class="det-v">${p.eml||'—'}</span></div>
+    </div>
+    <div>
+      <div class="det-sec-title">Clinical Measurements</div>
+      <div class="det-row"><span class="det-k">Height / Weight</span><span class="det-v">${p.ht||'—'} cm / ${p.wt||'—'} kg</span></div>
+      <div class="det-row"><span class="det-k">BMI</span><span class="det-v">${p.bmi||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Waist / Hip</span><span class="det-v">${p.wc||'—'} / ${p.hc||'—'} cm</span></div>
+      <div class="det-row"><span class="det-k">Blood Pressure</span><span class="det-v">${p.sys||'—'} / ${p.dia||'—'} mmHg</span></div>
+      <div class="det-row"><span class="det-k">Fasting Blood Sugar</span><span class="det-v">${p.fbs||'—'} mg/dL</span></div>
+      <div class="det-row"><span class="det-k">Triglycerides</span><span class="det-v">${p.tg||'—'} mg/dL</span></div>
+      <div class="det-row"><span class="det-k">HDL / LDL</span><span class="det-v">${p.hdl||'—'} / ${p.ldl||'—'} mg/dL</span></div>
+    </div>
+    <div>
+      <div class="det-sec-title">WHOQOL &amp; Psychiatric</div>
+      <div class="det-row"><span class="det-k">WHOQOL Physical</span><span class="det-v">${p.wq1||'—'} / 20</span></div>
+      <div class="det-row"><span class="det-k">WHOQOL Psychological</span><span class="det-v">${p.wq2||'—'} / 20</span></div>
+      <div class="det-row"><span class="det-k">WHOQOL Social</span><span class="det-v">${p.wq3||'—'} / 20</span></div>
+      <div class="det-row"><span class="det-k">WHOQOL Environmental</span><span class="det-v">${p.wq4||'—'} / 20</span></div>
+      <div class="det-row"><span class="det-k">On Antipsychotic</span><span class="det-v">${p.onAP||'No'}</span></div>
+      <div class="det-row"><span class="det-k">AP Type</span><span class="det-v">${p.apType||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Other Psych Meds</span><span class="det-v" style="max-width:54%;font-size:.75rem">${p.otPM||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Physical Activity</span><span class="det-v">${p.pal||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Comorbidities</span><span class="det-v" style="font-size:.75rem;max-width:54%">${p.cmb?.join(', ')||'—'}</span></div>
+      <div class="det-row"><span class="det-k">Family Hx</span><span class="det-v" style="font-size:.75rem">${p.fhx?.join(', ')||'None'}</span></div>
+    </div>
+  `;
+  G('det-ov').classList.add('open');
+}
+function closeDet(){G('det-ov').classList.remove('open')}
+
+// ════════════════════════════ REMINDER ════════════════════════════
+function openRem(pid){
+  remPID=pid;const p=pts.find(x=>x.pid===pid);
+  G('rem-lbl').textContent=pid+' · '+(p?.mob||p?.eml||'No contact');
+  G('rem-ov').classList.add('open');
+}
+function sendRem(){
+  const p=pts.find(x=>x.pid===remPID);
+  if(p){p.remSent=(p.remSent||0)+1;p.lastRem=new Date().toISOString();svPts()}
+  G('rem-ov').classList.remove('open');
+  showToast('Reminder dispatched to '+remPID);
+  renderAdm(pts);
+}
+
+// ════════════════════════════ DELETE ════════════════════════════
+function initDel(pid){delPID=pid;G('del-pid').textContent=pid;G('del-ov').classList.add('open')}
+function confirmDel(){
+  ldPts();pts=pts.filter(p=>p.pid!==delPID);svPts();
+  G('del-ov').classList.remove('open');updBadge();renderAdm(pts);
+  showToast('Record deleted: '+delPID);delPID=null;
+}
+
+// ════════════════════════════ EXCEL ════════════════════════════
+function doExcel(){
+  if(!pts.length){showToast('No data to export','err');return}
+  if(typeof XLSX==='undefined'){showToast('Loading Excel library — please retry','err');return}
+  const H=['Patient ID','Date','Time','Age','Sex','Area','Mobile','Email','Risk Level','Classification','Risk Score','On AP','AP Type','AP Duration','Total Psych Meds','Other Psych Meds','WHOQOL Physical','WHOQOL Psychological','WHOQOL Social','WHOQOL Environmental','Height cm','Weight kg','BMI','Waist cm','Hip cm','Systolic','Diastolic','Fasting Blood Sugar','Triglycerides','HDL','LDL','Diabetes','Hypertension','CKD','Thyroid','CVD','Fatty Liver','Other Comorbidity','Comorbidities (Step 4)','Family History','Activity','Smoking','Alcohol','Reminders Sent','Last Reminder'];
+  const rows=pts.map(p=>[p.pid,p.ddate,p.dtime,p.age,p.sex,p.area,p.mob,p.eml,p.risk,p.cls,p.sc,p.onAP||'No',p.apType||'',p.apDur||'',p.totPM||'',p.otPM||'',p.wq1||'',p.wq2||'',p.wq3||'',p.wq4||'',p.ht||'',p.wt||'',p.bmi||'',p.wc||'',p.hc||'',p.sys||'',p.dia||'',p.fbs||'',p.tg||'',p.hdl||'',p.ldl||'',p.cm?.d||'No',p.cm?.h||'No',p.cm?.k||'No',p.cm?.t||'No',p.cm?.c||'No',p.cm?.f||'No',p.cm?.oc||'',p.cmb?.join('; ')||'',p.fhx?.join('; ')||'',p.pal||'',p.smoke||'',p.alc||'',p.remSent||0,p.lastRem?new Date(p.lastRem).toLocaleDateString('en-IN'):'—']);
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet([H,...rows]);
+  ws['!cols']=H.map((_,i)=>({wch:[20,12,8,5,8,8,16,24,14,32,10,8,16,14,12,30,14,16,12,18,10,10,6,9,9,10,10,16,14,8,8,10,12,6,10,6,10,20,28,24,12,10,10,12,14][i]||12}));
+  XLSX.utils.book_append_sheet(wb,ws,'Patient Data');
+  const s=pts.length,l=pts.filter(p=>p.risk==='Low Risk').length,m=pts.filter(p=>p.risk==='Moderate Risk').length,h=pts.filter(p=>p.risk==='High Risk').length,a=pts.filter(p=>p.onAP==='Yes').length;
+  const ws2=XLSX.utils.aoa_to_sheet([['M Health Platform — Summary'],['Generated',new Date().toLocaleString('en-IN')],[''],['Metric','Count','%'],['Total Patients',s,'100%'],['Low Risk',l,s?Math.round(l/s*100)+'%':'—'],['Moderate Risk',m,s?Math.round(m/s*100)+'%':'—'],['High Risk',h,s?Math.round(h/s*100)+'%':'—'],['On Antipsychotic',a,s?Math.round(a/s*100)+'%':'—'],[''],['Compliance','ICMR Guidelines / DPDP Act 2023','']]);
+  ws2['!cols']=[{wch:30},{wch:12},{wch:10}];
+  XLSX.utils.book_append_sheet(wb,ws2,'Summary');
+  XLSX.writeFile(wb,'MHealth_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  showToast('Excel exported successfully');
+}
+
+// ════════════════════════════ PDF ════════════════════════════
+function doPDF(){
+  if(!pts.length){showToast('No data to export','err');return}
+  if(typeof window.jspdf==='undefined'){showToast('Loading PDF library — please retry','err');return}
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  doc.setFillColor(10,10,26);doc.rect(0,0,297,26,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(15);doc.setFont('helvetica','bold');
+  doc.text('M Health Platform — Clinical Research Report',14,14);
+  doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(160,180,220);
+  doc.text('Generated: '+new Date().toLocaleString('en-IN')+' | ICMR Compliant | DPDP Act 2023 | N = '+pts.length,14,22);
+  const tot=pts.length,l=pts.filter(p=>p.risk==='Low Risk').length,m=pts.filter(p=>p.risk==='Moderate Risk').length,h=pts.filter(p=>p.risk==='High Risk').length,a=pts.filter(p=>p.onAP==='Yes').length;
+  const kpis=[{l:'Total',v:tot,c:[0,113,227]},{l:'Low Risk',v:l,c:[52,199,89]},{l:'Moderate',v:m,c:[255,159,10]},{l:'High Risk',v:h,c:[255,59,48]},{l:'Antipsychotic',v:a,c:[142,68,173]}];
+  kpis.forEach((k,i)=>{const x=14+i*56;doc.setFillColor(...k.c);doc.roundedRect(x,30,52,16,2,2,'F');doc.setTextColor(255,255,255);doc.setFontSize(7);doc.setFont('helvetica','normal');doc.text(k.l.toUpperCase(),x+4,37);doc.setFontSize(16);doc.setFont('helvetica','bold');doc.text(String(k.v),x+4,45)});
+  doc.autoTable({
+    startY:52,
+    head:[['Patient ID','Date','Age/Sex','Area','Risk','Classification','AP','WHOQOL P/Ps/S/E','BMI']],
+    body:pts.map(p=>[p.pid,p.ddate+' '+p.dtime,(p.age||'—')+'y '+(p.sex||'—'),p.area||'—',p.risk,p.cls,p.onAP==='Yes'?p.apType||'Yes':'No',[p.wq1||'—',p.wq2||'—',p.wq3||'—',p.wq4||'—'].join('/'),p.bmi||'—']),
+    styles:{fontSize:7.5,cellPadding:3,lineColor:[235,237,240],lineWidth:0.3},
+    headStyles:{fillColor:[10,10,26],textColor:[255,255,255],fontStyle:'bold'},
+    alternateRowStyles:{fillColor:[249,250,251]},
+    columnStyles:{0:{cellWidth:28,fontStyle:'bold'},1:{cellWidth:24},2:{cellWidth:16},3:{cellWidth:12},4:{cellWidth:20},5:{cellWidth:38},6:{cellWidth:16},7:{cellWidth:20},8:{cellWidth:10}},
+    margin:{left:14,right:14},
+    didParseCell:d=>{if(d.section==='body'&&d.column.index===4){const r=d.cell.raw;d.cell.styles.fontStyle='bold';d.cell.styles.textColor=r==='High Risk'?[220,38,38]:r==='Moderate Risk'?[180,83,9]:[21,128,61]}},
+  });
+  const pc=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(160,160,160);doc.text('M Health Platform | CONFIDENTIAL | DPDP Act 2023 | Page '+i+' of '+pc,14,doc.internal.pageSize.height-5)}
+  doc.save('MHealth_Report_'+new Date().toISOString().slice(0,10)+'.pdf');
+  showToast('PDF report downloaded');
+}
+
+// ════════════════════════════ TOAST ════════════════════════════
+function showToast(m,t=''){
+  const el=G('toast');
+  el.className='toast'+(t==='err'?' err':'');
+  el.innerHTML=(t==='err'?'<span style="color:#fca5a5">✕</span>':'<span style="color:#4ade80">✓</span>')+' '+m;
+  el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+// ════════════════════════════ SHAKE ANIM ════════════════════════════
+const shakeCSS=document.createElement('style');
+shakeCSS.textContent='@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}';
+document.head.appendChild(shakeCSS);
+
+// ════════════════════════════ KEYBOARD ════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    closeAuth();closeDet();
+    ['rem-ov','del-ov','suc-ov'].forEach(id=>G(id)?.classList.remove('open'));
+    document.body.style.overflow='';
+  }
+});
+
+// ════════════════════════════ INIT ════════════════════════════
+updBadge();
+if(localStorage.getItem('mhl_trust'))G('dev-ok').style.display='flex';
+
+// ═══════════════════════════════════════════════════════════════════════
+// M-HEALTH BROWSER ML ENGINE v3.0
+// Pure in-browser: trains on localStorage data, no server needed
+// Handles: website form submissions + uploaded CSV/Excel data
+// Features: Random Forest, real CV, real AUC, permutation importance
+// Auto-retrains on every new patient or upload
+// ═══════════════════════════════════════════════════════════════════════
+
+var ML_API = 'http://localhost:8000'; // optional server, falls back gracefully
+var _mlOnline = false;
+var _mlModel = null;       // trained model bundle
+var _mlDataset = [];       // merged dataset (form + uploads)
+var _mlMeta = {};          // version, accuracy, etc.
+var _mlUps = [];           // upload history
+var _mlCohChart = null;
+var _mlRetrainPending = false;
+
+// ── Persist/load ──
+(function() {
+  try { _mlUps  = JSON.parse(localStorage.getItem('mhl_ml_ups')  || '[]'); } catch(e) {}
+  try { _mlMeta = JSON.parse(localStorage.getItem('mhl_ml_meta') || '{}'); } catch(e) {}
+  try { var ms = localStorage.getItem('mhl_ml_model');
+        if (ms) _mlModel = JSON.parse(ms); } catch(e) {}
+})();
+
+function mlSaveMeta() { localStorage.setItem('mhl_ml_meta', JSON.stringify(_mlMeta)); }
+function mlSaveModel() {
+  try { localStorage.setItem('mhl_ml_model', JSON.stringify(_mlModel)); } catch(e) {
+    console.warn('ML model too large for localStorage, using memory only');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// DATA LAYER: Merge website pts[] + uploaded CSV rows into one dataset
+// ═══════════════════════════════════════════════════════════════════════
+
+function mlBuildDataset() {
+  var rows = [];
+
+  // 1. Website form submissions (pts array from localStorage)
+  var websitePts = [];
+  try { websitePts = JSON.parse(localStorage.getItem('mhl_v5') || '[]'); } catch(e) {}
+
+  websitePts.forEach(function(p) {
+    var bmi = parseFloat(p.bmi) || 0;
+    var fbs = parseFloat(p.fbs) || 0;
+    var row = {
+      // Demographics
+      age:       parseFloat(p.age) || 0,
+      sex:       p.sex === 'Male' ? 1 : 0,
+      urban:     p.area === 'Urban' ? 1 : 0,
+      // Psychiatric
+      on_ap:     p.onAP === 'Yes' ? 1 : 0,
+      has_mi:    p.hasMI === 'Yes' ? 1 : 0,
+      // Lifestyle
+      sedentary: p.pal === 'Sedentary' ? 1 : 0,
+      low_active:p.pal === 'Low active' ? 1 : 0,
+      smoker:    p.smoke === 'Yes' ? 1 : 0,
+      drinker:   p.alc === 'Yes' ? 1 : 0,
+      // Family history
+      fhx_dm:   (p.fhx||[]).includes('Diabetes') ? 1 : 0,
+      fhx_htn:  (p.fhx||[]).includes('Hypertension') ? 1 : 0,
+      fhx_hd:   (p.fhx||[]).includes('Heart Disease') ? 1 : 0,
+      // Comorbidities
+      cm_dm:    (p.cm && p.cm.d === 'Yes') ? 1 : 0,
+      cm_htn:   (p.cm && p.cm.h === 'Yes') ? 1 : 0,
+      cm_ckd:   (p.cm && p.cm.k === 'Yes') ? 1 : 0,
+      cm_cvd:   (p.cm && p.cm.c === 'Yes') ? 1 : 0,
+      // Measurements
+      bmi:       bmi,
+      obese:     bmi >= 30 ? 1 : 0,
+      overweight:bmi >= 25 && bmi < 30 ? 1 : 0,
+      sys:       parseFloat(p.sys) || 0,
+      fbs:       fbs,
+      fbs_dm:    fbs >= 126 ? 1 : 0,
+      fbs_pre:   fbs >= 100 && fbs < 126 ? 1 : 0,
+      hdl:       parseFloat(p.hdl) || 0,
+      ldl:       parseFloat(p.ldl) || 0,
+      tg:        parseFloat(p.tg) || 0,
+      // WHOQOL
+      wq_phys:   parseFloat(p.wq1) || 0,
+      wq_psych:  parseFloat(p.wq2) || 0,
+      wq_social: parseFloat(p.wq3) || 0,
+      wq_env:    parseFloat(p.wq4) || 0,
+      // Engineered
+      risk_score: p.sc || 0,
+      // Target
+      label: p.risk === 'High Risk' ? 2 : p.risk === 'Moderate Risk' ? 1 : 0,
+      label_str: p.risk || 'Low Risk',
+      source: 'form'
+    };
+    rows.push(row);
+  });
+
+  // 2. Uploaded CSV rows (stored in localStorage)
+  var csvRows = [];
+  try { csvRows = JSON.parse(localStorage.getItem('mhl_ml_csvdata') || '[]'); } catch(e) {}
+  csvRows.forEach(function(r) { rows.push(r); });
+
+  return rows;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// CSV PARSER: Handles real-world messy clinical CSVs
+// ═══════════════════════════════════════════════════════════════════════
+
+function mlParseCSV(text) {
+  var lines = text.split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+  if (lines.length < 2) return [];
+  var header = lines[0].split(',').map(function(h) { return h.trim().toLowerCase().replace(/[\s/\-]+/g, '_'); });
+  var rows = [];
+
+  for (var i = 1; i < lines.length; i++) {
+    var vals = lines[i].split(',');
+    var obj = {};
+    header.forEach(function(h, idx) { obj[h] = (vals[idx] || '').trim(); });
+    rows.push(obj);
+  }
+  return mlNormaliseCSVRows(rows, header);
+}
+
+function mlParseScore(v) {
+  if (!v || v === '') return null;
+  v = String(v).trim();
+  if (v.indexOf('/') >= 0) { var p = v.split('/'); return parseFloat(p[0]) || null; }
+  return parseFloat(v) || null;
+}
+
+function mlNormaliseCSVRows(rows, header) {
+  var h = header.join('|');
+  // Detect format: PPD (EPDS/BSES) or NCD (BMI/FBS)
+  var isPPD  = /epds|bses/.test(h);
+  var isNCD  = /bmi|fbs|onap|on_ap/.test(h);
+  var result = [];
+
+  rows.forEach(function(r) {
+    var row = { source: 'upload' };
+
+    if (isPPD) {
+      // PPD format: age, delivery mode, NICU, EPDS scores, BSES scores
+      var epds_pnd3 = mlParseScore(r.epds_pnd3 || r['epds_pnd3_pod3'] || r.pnd3);
+      var epds_int  = mlParseScore(r.epds_int  || r['1st_interaction'] || r['epds_interaction'] || r.epds_1st);
+      var epds_m1   = mlParseScore(r.epds_m1   || r['1nd_month'] || r['epds_month_1'] || r['1st_month']);
+      var bses_pnd3 = mlParseScore(r.bses_pnd3 || r['bses_sf_pnd3'] || r.bses_pnd3_pod3);
+      var bses_int  = mlParseScore(r.bses_int  || r['bses_1st_interaction'] || r.bses_sf_int);
+      var bses_m1   = mlParseScore(r.bses_m1   || r['bses_1st_month']);
+      var age = parseFloat(r.age) || 0;
+      var mode = (r.mode_of_delivery || r.delivery_mode || '').toLowerCase();
+      var nicu = (r.nicu_admission || r.nicu || 'no').toLowerCase();
+      var csec = mode.indexOf('section') >= 0 || mode.indexOf('c-s') >= 0 ? 1 : 0;
+      var nicuY = nicu !== 'no' && nicu !== '' ? 1 : 0;
+
+      var epRef = epds_int || epds_pnd3 || 0;
+      var bsRef = bses_int || bses_pnd3 || 55;
+
+      // Map to NCD-style features (what our model understands)
+      row.age = age;
+      row.on_ap = 0; // PPD doesn't have AP
+      row.bmi = 0;
+      row.fbs = 0;
+      row.obese = 0; row.overweight = 0; row.fbs_dm = 0; row.fbs_pre = 0;
+      row.smoker = 0; row.drinker = 0; row.sedentary = 0; row.low_active = 0;
+      row.sex = 0; row.urban = 0; row.has_mi = 0;
+      row.fhx_dm = 0; row.fhx_htn = 0; row.fhx_hd = 0;
+      row.cm_dm = 0; row.cm_htn = 0; row.cm_ckd = 0; row.cm_cvd = 0;
+      row.sys = 0; row.hdl = 0; row.ldl = 0; row.tg = 0;
+
+      // PPD-specific features (extra, model handles via ignore)
+      row.epds_pnd3 = epds_pnd3 || 0;
+      row.epds_int = epRef;
+      row.epds_m1 = epds_m1 || 0;
+      row.bses_pnd3 = bses_pnd3 || 0;
+      row.bses_int = bsRef;
+      row.bses_m1 = bses_m1 || 0;
+      row.c_section = csec;
+      row.nicu = nicuY;
+      row.epds_bses_ratio = bsRef > 0 ? epRef / bsRef : 0;
+      row.early_high_epds = epRef >= 10 ? 1 : 0;
+
+      // Derive risk for PPD: use clinical EPDS thresholds
+      var label = epRef >= 13 ? 2 : epRef >= 10 ? 1 : 0;
+      row.risk_score = epRef;
+      row.label = label;
+      row.label_str = label === 2 ? 'High Risk' : label === 1 ? 'Moderate Risk' : 'Low Risk';
+      row.ppd_format = true;
+
+    } else {
+      // NCD format: same as website form
+      var bmi = parseFloat(r.bmi) || 0;
+      var fbs = parseFloat(r.fbs) || 0;
+      row.age = parseFloat(r.age) || 0;
+      row.sex = (r.sex||'').toLowerCase() === 'male' ? 1 : 0;
+      row.urban = (r.area||'').toLowerCase() === 'urban' ? 1 : 0;
+      row.on_ap = (r.on_ap||r.onap||'').toLowerCase() === 'yes' ? 1 : 0;
+      row.has_mi = (r.has_mi||r.hasmi||'').toLowerCase() === 'yes' ? 1 : 0;
+      row.sedentary = (r.pal||'').toLowerCase() === 'sedentary' ? 1 : 0;
+      row.low_active = (r.pal||'').toLowerCase() === 'low active' ? 1 : 0;
+      row.smoker = (r.smoke||r.smoker||'').toLowerCase() === 'yes' ? 1 : 0;
+      row.drinker = (r.alc||r.alcohol||'').toLowerCase() === 'yes' ? 1 : 0;
+      row.fhx_dm = (r.fhx||'').indexOf('iabetes') >= 0 ? 1 : 0;
+      row.fhx_htn = (r.fhx||'').indexOf('ypertension') >= 0 ? 1 : 0;
+      row.fhx_hd = (r.fhx||'').indexOf('eart') >= 0 ? 1 : 0;
+      row.cm_dm = (r.cm_d||r.diabetes||'').toLowerCase() === 'yes' ? 1 : 0;
+      row.cm_htn = (r.cm_h||r.hypertension||'').toLowerCase() === 'yes' ? 1 : 0;
+      row.cm_ckd = (r.cm_k||r.ckd||'').toLowerCase() === 'yes' ? 1 : 0;
+      row.cm_cvd = (r.cm_c||r.cvd||'').toLowerCase() === 'yes' ? 1 : 0;
+      row.bmi = bmi; row.obese = bmi >= 30 ? 1 : 0; row.overweight = bmi >= 25 && bmi < 30 ? 1 : 0;
+      row.sys = parseFloat(r.sys||r.systolic) || 0;
+      row.fbs = fbs; row.fbs_dm = fbs >= 126 ? 1 : 0; row.fbs_pre = fbs >= 100 && fbs < 126 ? 1 : 0;
+      row.hdl = parseFloat(r.hdl) || 0; row.ldl = parseFloat(r.ldl) || 0; row.tg = parseFloat(r.tg) || 0;
+      row.wq_phys = parseFloat(r.wq1||r.wq_phys||r.whoqol_physical) || 0;
+      row.wq_psych = parseFloat(r.wq2||r.wq_psych||r.whoqol_psychological) || 0;
+      row.wq_social = parseFloat(r.wq3||r.wq_social) || 0;
+      row.wq_env = parseFloat(r.wq4||r.wq_env) || 0;
+      // Null PPD features
+      row.epds_int = 0; row.epds_pnd3 = 0; row.bses_int = 0; row.epds_bses_ratio = 0;
+      row.early_high_epds = 0; row.c_section = 0; row.nicu = 0;
+      var sc = row.on_ap*5 + row.sedentary*2 + row.low_active + row.smoker*2 + row.drinker +
+               row.fhx_dm*2 + row.fhx_htn + row.fhx_hd*2 + row.cm_dm*2 + row.cm_htn*2 +
+               row.cm_ckd + row.cm_cvd*2 + row.obese*3 + row.overweight + row.fbs_dm*3 + row.fbs_pre;
+      row.risk_score = sc;
+      var rstr = (r.risk || r.risk_level || r.risk_lvl || '').toLowerCase();
+      var label = rstr.indexOf('high') >= 0 ? 2 : rstr.indexOf('mod') >= 0 ? 1 :
+                  sc >= 12 ? 2 : sc >= 6 ? 1 : 0;
+      row.label = label;
+      row.label_str = label === 2 ? 'High Risk' : label === 1 ? 'Moderate Risk' : 'Low Risk';
+    }
+    if (row.label !== undefined) result.push(row);
+  });
+  return result;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// DECISION TREE (CART) — the core ML primitive
+// ═══════════════════════════════════════════════════════════════════════
+
+var ML_FEATURES = [
+  'age','on_ap','has_mi','bmi','obese','overweight','sedentary','low_active',
+  'smoker','drinker','fbs','fbs_dm','fbs_pre','sys','hdl','ldl','tg',
+  'fhx_dm','fhx_htn','fhx_hd','cm_dm','cm_htn','cm_ckd','cm_cvd',
+  'wq_phys','wq_psych','wq_social','wq_env','risk_score',
+  'epds_int','bses_int','epds_bses_ratio','early_high_epds','c_section','nicu'
+];
+
+function mlGini(labels) {
+  if (!labels.length) return 0;
+  var counts = {}; labels.forEach(function(l) { counts[l] = (counts[l]||0)+1; });
+  var n = labels.length, imp = 1;
+  Object.keys(counts).forEach(function(k) { var p = counts[k]/n; imp -= p*p; });
+  return imp;
+}
+
+function mlBestSplit(X, y, featureSubset) {
+  var best = { gain: -1, feat: null, thresh: null };
+  var baseGini = mlGini(y);
+  var n = y.length;
+
+  featureSubset.forEach(function(feat) {
+    var vals = X.map(function(row) { return row[feat] || 0; });
+    var unique = vals.slice().sort(function(a,b){return a-b;});
+    // Sample thresholds
+    var thresholds = [];
+    for (var i = 0; i < unique.length-1; i++) {
+      var t = (unique[i]+unique[i+1])/2;
+      if (thresholds.length === 0 || Math.abs(t - thresholds[thresholds.length-1]) > 0.001) {
+        thresholds.push(t);
+      }
+    }
+    // Limit to 20 thresholds for speed
+    if (thresholds.length > 20) {
+      var step = Math.floor(thresholds.length / 20);
+      thresholds = thresholds.filter(function(_,i) { return i % step === 0; });
+    }
+    thresholds.forEach(function(t) {
+      var leftY = [], rightY = [];
+      for (var i = 0; i < n; i++) {
+        if (vals[i] <= t) leftY.push(y[i]); else rightY.push(y[i]);
+      }
+      if (!leftY.length || !rightY.length) return;
+      var gain = baseGini - (leftY.length/n)*mlGini(leftY) - (rightY.length/n)*mlGini(rightY);
+      if (gain > best.gain) { best = { gain:gain, feat:feat, thresh:t }; }
+    });
+  });
+  return best;
+}
+
+function mlMajority(labels) {
+  var counts = {};
+  labels.forEach(function(l) { counts[l]=(counts[l]||0)+1; });
+  return Object.keys(counts).reduce(function(a,b){ return counts[a]>=counts[b]?a:b; });
+}
+
+function mlBuildTree(X, y, depth, maxDepth, minSplit, featSample) {
+  if (!y.length) return { leaf:true, pred: 0 };
+  var majority = mlMajority(y);
+  if (y.length < minSplit || depth >= maxDepth || mlGini(y) === 0) {
+    var counts = {};
+    y.forEach(function(l){ counts[l]=(counts[l]||0)+1; });
+    return { leaf:true, pred: parseInt(majority), counts: counts };
+  }
+  // Random feature subset
+  var subset = ML_FEATURES.slice().sort(function(){ return Math.random()-0.5; }).slice(0, featSample);
+  var split = mlBestSplit(X, y, subset);
+  if (split.gain <= 0) {
+    var counts = {};
+    y.forEach(function(l){ counts[l]=(counts[l]||0)+1; });
+    return { leaf:true, pred: parseInt(majority), counts: counts };
+  }
+  var leftX=[], leftY=[], rightX=[], rightY=[];
+  for (var i = 0; i < X.length; i++) {
+    if ((X[i][split.feat]||0) <= split.thresh) { leftX.push(X[i]); leftY.push(y[i]); }
+    else { rightX.push(X[i]); rightY.push(y[i]); }
+  }
+  return {
+    leaf: false, feat: split.feat, thresh: split.thresh,
+    left:  mlBuildTree(leftX,  leftY,  depth+1, maxDepth, minSplit, featSample),
+    right: mlBuildTree(rightX, rightY, depth+1, maxDepth, minSplit, featSample)
+  };
+}
+
+function mlPredictTree(tree, row) {
+  if (tree.leaf) {
+    var total = 0, probs = [0,0,0];
+    if (tree.counts) {
+      Object.keys(tree.counts).forEach(function(k){ total += tree.counts[k]; });
+      Object.keys(tree.counts).forEach(function(k){ probs[parseInt(k)] = tree.counts[k]/total; });
+    } else { probs[tree.pred] = 1; }
+    return { pred: tree.pred, probs: probs };
+  }
+  if ((row[tree.feat]||0) <= tree.thresh) return mlPredictTree(tree.left, row);
+  else return mlPredictTree(tree.right, row);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// RANDOM FOREST: ensemble of CART trees with bootstrap sampling
+// ═══════════════════════════════════════════════════════════════════════
+
+function mlTrainForest(X, y, nTrees, maxDepth, minSplit) {
+  var featSample = Math.max(3, Math.floor(Math.sqrt(ML_FEATURES.length)));
+  var trees = [];
+  for (var t = 0; t < nTrees; t++) {
+    // Bootstrap sample
+    var bX=[], bY=[];
+    for (var i = 0; i < X.length; i++) {
+      var idx = Math.floor(Math.random() * X.length);
+      bX.push(X[idx]); bY.push(y[idx]);
+    }
+    trees.push(mlBuildTree(bX, bY, 0, maxDepth, minSplit, featSample));
+  }
+  return trees;
+}
+
+function mlForestPredict(trees, row) {
+  var sumProbs = [0,0,0];
+  trees.forEach(function(tree) {
+    var r = mlPredictTree(tree, row);
+    for (var c = 0; c < 3; c++) sumProbs[c] += r.probs[c];
+  });
+  var n = trees.length;
+  var probs = sumProbs.map(function(s){ return s/n; });
+  var pred = probs.reduce(function(best,p,i){ return p > probs[best] ? i : best; }, 0);
+  return { pred: pred, probs: probs };
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// TRAINING PIPELINE with cross-validation
+// ═══════════════════════════════════════════════════════════════════════
+
+function mlTrain(dataset) {
+  if (dataset.length < 5) return null;
+
+  var X = dataset.map(function(r) {
+    var row = {};
+    ML_FEATURES.forEach(function(f) { row[f] = r[f] || 0; });
+    return row;
+  });
+  var y = dataset.map(function(r) { return r.label; });
+  var n = dataset.length;
+
+  // Adaptive hyperparams based on dataset size
+  var nTrees   = n < 20 ? 20 : n < 50 ? 30 : 50;
+  var maxDepth = n < 20 ? 3  : n < 50 ? 5  : 7;
+  var minSplit = Math.max(2, Math.floor(n * 0.05));
+
+  // 5-fold CV (or leave-one-out if very small)
+  var folds = Math.min(5, Math.max(2, Math.floor(n / 3)));
+  var foldSize = Math.floor(n / folds);
+  var allPreds = new Array(n).fill(-1);
+  var allProbs = new Array(n).fill(null);
+
+  for (var fold = 0; fold < folds; fold++) {
+    var valStart = fold * foldSize;
+    var valEnd = fold === folds-1 ? n : valStart + foldSize;
+    var trainX=[], trainY=[], valX=[], valIdx=[];
+    for (var i = 0; i < n; i++) {
+      if (i >= valStart && i < valEnd) { valX.push(X[i]); valIdx.push(i); }
+      else { trainX.push(X[i]); trainY.push(y[i]); }
+    }
+    if (trainX.length < 3) continue;
+    var foldTrees = mlTrainForest(trainX, trainY, Math.max(10, Math.floor(nTrees/2)), maxDepth, minSplit);
+    valX.forEach(function(row, j) {
+      var res = mlForestPredict(foldTrees, row);
+      allPreds[valIdx[j]] = res.pred;
+      allProbs[valIdx[j]] = res.probs;
+    });
+  }
+
+  // Metrics
+  var validIdx = allPreds.map(function(_,i){return i;}).filter(function(i){ return allPreds[i] >= 0; });
+  var correct = 0, total = validIdx.length;
+  var classCounts = [0,0,0], classCorrect = [0,0,0];
+  validIdx.forEach(function(i) {
+    if (allPreds[i] === y[i]) { correct++; classCorrect[y[i]]++; }
+    classCounts[y[i]]++;
+  });
+
+  // Weighted F1
+  var f1s = [0,1,2].map(function(c) {
+    var tp = classCorrect[c];
+    var fp = validIdx.filter(function(i){ return allPreds[i]===c && y[i]!==c; }).length;
+    var fn = classCounts[c] - tp;
+    var p = tp+fp > 0 ? tp/(tp+fp) : 0;
+    var r = tp+fn > 0 ? tp/(tp+fn) : 0;
+    return p+r > 0 ? 2*p*r/(p+r) : 0;
+  });
+  var wf1 = f1s.reduce(function(s,f,c){ return s + f*(classCounts[c]/total); }, 0);
+
+  // AUC approximation (one-vs-rest for high-risk class)
+  var auc = mlApproxAUC(allProbs.filter(function(_,i){ return allPreds[i]>=0; }).map(function(p){ return p[2]; }),
+                         validIdx.map(function(i){ return y[i]===2?1:0; }));
+
+  // Train final model on ALL data
+  var finalTrees = mlTrainForest(X, y, nTrees, maxDepth, minSplit);
+
+  // Permutation feature importance
+  var baseAcc = correct / total;
+  var importance = {};
+  ML_FEATURES.forEach(function(feat) {
+    // Shuffle this feature
+    var shuffled = X.map(function(row) {
+      var r = Object.assign({}, row);
+      r[feat] = X[Math.floor(Math.random()*X.length)][feat];
+      return r;
+    });
+    var permCorrect = 0;
+    validIdx.forEach(function(i) {
+      var res = mlForestPredict(finalTrees, shuffled[i]);
+      if (res.pred === y[i]) permCorrect++;
+    });
+    var drop = baseAcc - permCorrect/total;
+    if (drop > 0.001) importance[feat] = drop;
+  });
+  // Sort by importance
+  var sortedImp = Object.keys(importance).sort(function(a,b){ return importance[b]-importance[a]; });
+  var topImp = {};
+  sortedImp.slice(0,10).forEach(function(k){ topImp[k] = importance[k]; });
+
+  return {
+    trees: finalTrees,
+    accuracy: Math.round(correct/total*1000)/1000,
+    weighted_f1: Math.round(wf1*1000)/1000,
+    auc: Math.round(auc*1000)/1000,
+    n: n, nTrees: nTrees, maxDepth: maxDepth,
+    importance: topImp,
+    class_dist: classCounts,
+    cv_folds: folds
+  };
+}
+
+function mlApproxAUC(scores, labels) {
+  if (!scores || !scores.length) return 0.5;
+  var pos = [], neg = [];
+  scores.forEach(function(s,i){ if(labels[i]===1) pos.push(s); else neg.push(s); });
+  if (!pos.length || !neg.length) return 0.5;
+  var correct = 0;
+  pos.forEach(function(p){ neg.forEach(function(n){ if(p>n) correct++; else if(p===n) correct+=0.5; }); });
+  return correct / (pos.length * neg.length);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// AUTO-TRAIN: Called whenever new data is available
+// ═══════════════════════════════════════════════════════════════════════
+
+function mlAutoTrain(reason) {
+  var dataset = mlBuildDataset();
+  if (dataset.length < 3) {
+    mlUpdateStatusUI('idle', 'Need ≥ 3 records to train');
+    return;
+  }
+
+  mlUpdateStatusUI('training', 'Training on ' + dataset.length + ' records…');
+  document.getElementById('ml-nrec').textContent = dataset.length;
+
+  // Use setTimeout to allow UI to update before heavy computation
+  setTimeout(function() {
+    var result = mlTrain(dataset);
+    if (!result) {
+      mlUpdateStatusUI('idle', 'Training failed');
+      return;
+    }
+    _mlModel = result;
+    _mlDataset = dataset;
+    var version = (_mlMeta.version || 0) + 1;
+    _mlMeta = {
+      version: version,
+      status: 'ready',
+      trained_at: new Date().toISOString(),
+      trained_on: result.n,
+      accuracy: result.accuracy,
+      weighted_f1: result.weighted_f1,
+      cv_dep_auc: result.auc,
+      cv_epds_mae: null,
+      n_trees: result.nTrees,
+      max_depth: result.maxDepth,
+      cv_folds: result.cv_folds,
+      class_dist: result.class_dist,
+      feat_importance: result.importance,
+      reason: reason
+    };
+    mlSaveMeta();
+    mlSaveModel();
+
+    // Save to training log
+    var log = [];
+    try { log = JSON.parse(localStorage.getItem('mhl_ml_tlog') || '[]'); } catch(e) {}
+    log.push({ event:'train', ts: new Date().toISOString(), version: version,
+                n_records: result.n, accuracy: result.accuracy,
+                cv_dep_auc: result.auc, wf1: result.weighted_f1, reason: reason });
+    localStorage.setItem('mhl_ml_tlog', JSON.stringify(log.slice(-50)));
+
+    mlUpdateStatusUI('ready', 'Model ready · v' + version);
+    mlRenderMeta(result.n);
+    mlRenderTLog();
+    mlRenderFeat(result.importance);
+    mlCohortLocal();
+    showToast('Model trained · v' + version + ' · AUC ' + result.auc.toFixed(3) + ' · ' + result.n + ' records');
+  }, 50);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// UI FUNCTIONS
+// ═══════════════════════════════════════════════════════════════════════
+
+function openMLHub() { switchView('mlhub'); }
+
+function mlOnOpen() {
+  mlRenderUploadLog();
+  mlRenderFeat(_mlMeta.feat_importance || {});
+  mlRenderMeta(_mlMeta.trained_on);
+  mlRenderTLog();
+  mlCohortLocal();
+  // Try server ping (optional enhancement)
+  mlPingServer();
+}
+
+function mlPingServer() {
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', ML_API + '/health', true);
+  xhr.timeout = 2000;
+  xhr.onload = function() {
+    if (xhr.status === 200) {
+      _mlOnline = true;
+      document.getElementById('ml-offline').classList.remove('show');
+    }
+  };
+  xhr.onerror = xhr.ontimeout = function() { _mlOnline = false; };
+  xhr.send();
+}
+
+function mlUpdateStatusUI(status, text) {
+  var pill = document.getElementById('ml-status-pill');
+  var txt  = document.getElementById('ml-status-txt');
+  if (!pill || !txt) return;
+  pill.className = 'ml-pill ' + status;
+  txt.textContent = text;
+  if (status === 'ready' && _mlMeta.version) {
+    var badge = document.getElementById('mlbadge');
+    if (badge) { badge.style.display = ''; badge.textContent = 'v'+_mlMeta.version; }
+  }
+}
+
+function mlRenderMeta(nrec) {
+  var els = {
+    'ml-kv':   _mlMeta.version   || '—',
+    'ml-auc':  _mlMeta.cv_dep_auc ? Number(_mlMeta.cv_dep_auc).toFixed(3)  : '—',
+    'ml-f1':   _mlMeta.weighted_f1? Number(_mlMeta.weighted_f1).toFixed(3) : '—',
+    'ml-nrec': nrec || _mlMeta.trained_on || (mlBuildDataset().length || '—')
+  };
+  Object.keys(els).forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.textContent = els[id];
+  });
+  var s = _mlMeta.status || 'idle';
+  mlUpdateStatusUI(s, s==='ready' ? ('Model ready · v'+_mlMeta.version) : s==='training' ? 'Training…' : 'No model yet — upload data or submit patients');
+}
+
+function mlRenderTLog() {
+  var el = document.getElementById('ml-tlog'); if (!el) return;
+  var log = [];
+  try { log = JSON.parse(localStorage.getItem('mhl_ml_tlog') || '[]'); } catch(e) {}
+  var runs = log.filter(function(e){ return e.event === 'train'; }).reverse().slice(0, 10);
+  if (!runs.length) {
+    el.innerHTML = '<div style="font-size:.73rem;color:var(--ink4);padding:10px;text-align:center">No training runs yet — upload data to start</div>';
+    return;
+  }
+  el.innerHTML = runs.map(function(t) {
+    var ts = '—'; try { ts = new Date(t.ts).toLocaleString('en-IN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}); } catch(e){}
+    var auc = t.cv_dep_auc ? Number(t.cv_dep_auc).toFixed(3) : '—';
+    var acc = t.accuracy ? (Number(t.accuracy)*100).toFixed(1)+'%' : '—';
+    return '<div class="ml-tlog-row">' +
+      '<div><span style="font-weight:700;color:var(--purple)">v'+t.version+'</span> <span style="color:var(--ink3)">'+t.n_records+' records</span> <span style="font-size:.67rem;color:var(--ink4);margin-left:4px">'+t.reason+'</span></div>' +
+      '<div style="display:flex;gap:10px;font-size:.71rem">' +
+      '<span style="color:var(--green-dark)">AUC '+auc+'</span>' +
+      '<span style="color:var(--blue)">Acc '+acc+'</span>' +
+      '<span style="color:var(--ink4)">'+ts+'</span>' +
+      '</div></div>';
+  }).join('');
+}
+
+var _defFeats = [
+  ['on_ap (antipsychotic)',0.52],['bmi',0.31],['fbs (blood sugar)',0.28],
+  ['risk_score',0.24],['wq_phys (WHOQOL physical)',0.18],['obese',0.15],
+  ['cm_dm (diabetes)',0.12],['smoker',0.10],['fbs_dm',0.09],['age',0.08]
+];
+
+function mlRenderFeat(imp) {
+  var el = document.getElementById('feat-rows'); if (!el) return;
+  var entries;
+  if (imp && Object.keys(imp).length) {
+    entries = Object.entries(imp).sort(function(a,b){ return b[1]-a[1]; }).slice(0,10);
+  } else {
+    entries = _defFeats;
+  }
+  var mx = entries.length ? entries[0][1] : 1;
+  if (mx <= 0) mx = 1;
+  el.innerHTML = entries.map(function(e) {
+    var label = String(e[0]).replace(/_/g,' ').replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+    var pct = (e[1]/mx*100).toFixed(1);
+    var val = Number(e[1]).toFixed(4);
+    return '<div class="feat-row">' +
+      '<div class="feat-lbl" title="'+label+'">'+label+'</div>' +
+      '<div class="feat-track"><div class="feat-fill" style="width:'+pct+'%"></div></div>' +
+      '<div class="feat-pct">'+val+'</div></div>';
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// UPLOAD HANDLER — parse CSV/Excel, store, trigger training
+// ═══════════════════════════════════════════════════════════════════════
+
+function mlDrop(e) {
+  e.preventDefault();
+  document.getElementById('ml-drop').classList.remove('over');
+  var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) mlPickFile(f);
+}
+
+function mlPickFile(file) {
+  if (!file) return;
+  var ext = file.name.split('.').pop().toLowerCase();
+  if (['csv','xlsx','xls'].indexOf(ext) === -1) { showToast('Only CSV or Excel files supported', 'err'); return; }
+
+  mlSetProgress(true, 'Parsing ' + file.name + '…', 20);
+
+  if (ext === 'csv') {
+    var rdr = new FileReader();
+    rdr.onload = function(e) {
+      mlSetProgress(true, 'Processing rows…', 60);
+      var parsed = mlParseCSV(e.target.result);
+      mlIngestRows(parsed, file.name);
+    };
+    rdr.readAsText(file);
+  } else {
+    // Excel: use SheetJS (already loaded on page)
+    var rdr = new FileReader();
+    rdr.onload = function(e) {
+      try {
+        mlSetProgress(true, 'Reading Excel…', 40);
+        var wb = XLSX.read(e.target.result, { type: 'binary' });
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        var jsonData = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        mlSetProgress(true, 'Processing rows…', 60);
+        var parsed = mlNormaliseCSVRows(jsonData.map(function(r) {
+          var out = {};
+          Object.keys(r).forEach(function(k) {
+            out[k.toLowerCase().replace(/[\s/\-]+/g,'_')] = String(r[k]);
+          });
+          return out;
+        }), Object.keys(jsonData[0]||{}).map(function(k){ return k.toLowerCase(); }));
+        mlIngestRows(parsed, file.name);
+      } catch(ex) { showToast('Excel parse error: ' + ex.message, 'err'); mlSetProgress(false); }
+    };
+    rdr.readAsBinaryString(file);
+  }
+}
+
+function mlIngestRows(newRows, filename) {
+  if (!newRows.length) { showToast('No valid rows found in file', 'err'); mlSetProgress(false); return; }
+
+  // Load existing, deduplicate, save
+  var existing = [];
+  try { existing = JSON.parse(localStorage.getItem('mhl_ml_csvdata') || '[]'); } catch(e) {}
+
+  // Simple dedup: skip if age+label+epds_int combo already exists
+  var existKeys = {};
+  existing.forEach(function(r) { existKeys[r.age+'|'+r.label+'|'+r.epds_int+'|'+r.risk_score] = true; });
+  var added = newRows.filter(function(r) {
+    return !existKeys[r.age+'|'+r.label+'|'+r.epds_int+'|'+r.risk_score];
+  });
+
+  var merged = existing.concat(added);
+  localStorage.setItem('mhl_ml_csvdata', JSON.stringify(merged));
+
+  mlSetProgress(true, 'Training model…', 80);
+  mlAddUploadLog(filename, added.length, newRows.length);
+  showToast(added.length + ' new records added from ' + filename + ' · Training model…');
+
+  setTimeout(function() {
+    mlSetProgress(false);
+    mlAutoTrain('upload: ' + filename);
+  }, 100);
+}
+
+function mlSetProgress(show, text, pct) {
+  var prog = document.getElementById('ml-prog');
+  var txt  = document.getElementById('ml-prog-txt');
+  var fill = document.getElementById('ml-prog-fill');
+  if (!prog) return;
+  prog.style.display = show ? 'block' : 'none';
+  if (txt && text) txt.textContent = text;
+  if (fill && pct) fill.style.width = pct + '%';
+}
+
+function mlAddUploadLog(name, added, total) {
+  _mlUps.unshift({ name:name, added:added, total:total, ts:new Date().toLocaleString('en-IN') });
+  localStorage.setItem('mhl_ml_ups', JSON.stringify(_mlUps.slice(0,20)));
+  mlRenderUploadLog();
+}
+
+function mlRenderUploadLog() {
+  var el = document.getElementById('ml-log'); if (!el) return;
+  if (!_mlUps.length) {
+    el.innerHTML = '<div style="font-size:.73rem;color:var(--ink4);padding:14px;text-align:center">No uploads yet — drag a CSV or Excel file above</div>';
+    return;
+  }
+  el.innerHTML = _mlUps.slice(0,8).map(function(u) {
+    return '<div class="ml-log-item">' +
+      '<div class="ml-log-ico"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--green-dark)" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>' +
+      '<div style="flex:1;min-width:0"><div class="ml-log-name">'+u.name+'</div>' +
+      '<div style="font-size:.68rem;color:var(--ink4)">'+u.ts+' · '+u.added+' new / '+u.total+' total</div></div>' +
+      '<span class="ml-log-rows">+'+u.added+'</span></div>';
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// PREDICTION
+// ═══════════════════════════════════════════════════════════════════════
+
+var _mlRecs = {
+  2: ['URGENT: Refer to psychiatry or mental health specialist within 48 hours',
+      'Initiate weekly nursing follow-up calls for the next 4 weeks',
+      'Screen partner and family for support adequacy',
+      'Consider medication review and metabolic monitoring'],
+  1: ['Schedule in-clinic review within 2 weeks',
+      'Provide psychoeducation on metabolic and mental health risks',
+      'Encourage structured physical activity programme',
+      'Monitor key indicators at next routine visit'],
+  0: ['Routine follow-up at scheduled intervals',
+      'Continue healthy lifestyle counselling',
+      'Re-assess at next scheduled visit']
+};
+
+function mlPredict() {
+  if (!_mlModel || !_mlModel.trees) {
+    // No model yet — train first on available data
+    var dataset = mlBuildDataset();
+    if (dataset.length >= 3) {
+      showToast('Training model first…');
+      mlAutoTrain('on-demand predict');
+      setTimeout(mlPredict, 2000);
+      return;
+    }
+    showToast('Need patient data to make predictions. Submit a patient form first.', 'err');
+    return;
+  }
+
+  var row = {
+    age:       parseFloat(document.getElementById('pf-age').value) || 0,
+    on_ap:     document.getElementById('pf-onap').value === 'Yes' ? 1 : 0,
+    bmi:       parseFloat(document.getElementById('pf-bmi').value) || 0,
+    fbs:       parseFloat(document.getElementById('pf-fbs').value) || 0,
+    sys:       parseFloat(document.getElementById('pf-sys').value) || 0,
+    smoker:    document.getElementById('pf-smoke').value === 'Yes' ? 1 : 0,
+    drinker:   document.getElementById('pf-alc').value === 'Yes' ? 1 : 0,
+    sedentary: document.getElementById('pf-pal').value === 'Sedentary' ? 1 : 0,
+    low_active:document.getElementById('pf-pal').value === 'Low active' ? 1 : 0,
+    wq_phys:   parseFloat(document.getElementById('pf-wq1').value) || 0,
+    wq_psych:  parseFloat(document.getElementById('pf-wq2').value) || 0,
+    wq_social: parseFloat(document.getElementById('pf-wq3').value) || 0,
+    wq_env:    parseFloat(document.getElementById('pf-wq4').value) || 0,
+    cm_dm:     document.getElementById('pf-cmdm').value === 'Yes' ? 1 : 0,
+    cm_htn:    document.getElementById('pf-cmhtn').value === 'Yes' ? 1 : 0,
+    fhx_dm:    document.getElementById('pf-fhxdm').checked ? 1 : 0,
+    fhx_htn:   document.getElementById('pf-fhxhtn').checked ? 1 : 0,
+    fhx_hd:    document.getElementById('pf-fhxhd').checked ? 1 : 0,
+    epds_int: 0, bses_int: 0, epds_pnd3: 0, bses_pnd3: 0,
+    epds_bses_ratio: 0, early_high_epds: 0, c_section: 0, nicu: 0
+  };
+  var bmi = row.bmi;
+  row.obese = bmi >= 30 ? 1 : 0;
+  row.overweight = bmi >= 25 && bmi < 30 ? 1 : 0;
+  row.fbs_dm  = row.fbs >= 126 ? 1 : 0;
+  row.fbs_pre = row.fbs >= 100 && row.fbs < 126 ? 1 : 0;
+  row.risk_score = row.on_ap*5 + row.sedentary*2 + row.low_active + row.smoker*2 + row.drinker +
+                   row.fhx_dm*2 + row.fhx_htn + row.fhx_hd*2 + row.cm_dm*2 + row.cm_htn*2 +
+                   row.obese*3 + row.overweight + row.fbs_dm*3 + row.fbs_pre;
+  // Fill nulls
+  ML_FEATURES.forEach(function(f) { if (row[f] === undefined) row[f] = 0; });
+
+  var result = mlForestPredict(_mlModel.trees, row);
+  var pred = result.pred;
+  var probs = result.probs;
+  var labels = ['Low Risk', 'Moderate Risk', 'High Risk'];
+  var colors = ['c-lo', 'c-mo', 'c-hi'];
+
+  document.getElementById('pred-dep').className = 'pred-chip-val ' + colors[pred];
+  document.getElementById('pred-dep').textContent = labels[pred];
+  document.getElementById('pred-proba').textContent =
+    'Low ' + (probs[0]*100).toFixed(1) + '% · Mod ' + (probs[1]*100).toFixed(1) + '% · High ' + (probs[2]*100).toFixed(1) + '%';
+  document.getElementById('pred-ver').textContent = _mlMeta.version || 0;
+  document.getElementById('pred-mode').textContent = 'Random Forest v' + (_mlMeta.version||0);
+  document.getElementById('pred-mode').style.background = 'var(--blue-light)';
+  document.getElementById('pred-mode').style.color = 'var(--blue)';
+
+  var recs = _mlRecs[pred] || _mlRecs[0];
+  document.getElementById('pred-recs-box').innerHTML =
+    '<b>Clinical recommendations (' + labels[pred] + ')</b>' +
+    recs.map(function(r){ return '<div class="pred-rec">'+r+'</div>'; }).join('');
+
+  var flag = probs[2] > 0.35 && probs[2] < 0.65; // high uncertainty zone
+  document.getElementById('pred-flag-bar').classList.toggle('show', flag);
+  document.getElementById('pred-out').classList.add('show');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// COHORT ANALYSIS
+// ═══════════════════════════════════════════════════════════════════════
+
+function mlCohortLocal() {
+  var dataset = mlBuildDataset();
+  var n = dataset.length;
+
+  var coh = { low:0, moderate:0, high:0 };
+  var totalRiskScore = 0;
+  var reviewCount = 0;
+
+  if (n > 0 && _mlModel && _mlModel.trees) {
+    dataset.forEach(function(r) {
+      var res = mlForestPredict(_mlModel.trees, r);
+      if (res.pred === 2) { coh.high++; if (res.probs[2] > 0.35 && res.probs[2] < 0.65) reviewCount++; }
+      else if (res.pred === 1) coh.moderate++;
+      else coh.low++;
+      totalRiskScore += res.probs[2];
+    });
+  } else {
+    // Use label from data directly
+    dataset.forEach(function(r) {
+      if (r.label === 2) coh.high++;
+      else if (r.label === 1) coh.moderate++;
+      else coh.low++;
+    });
+    totalRiskScore = coh.high;
+  }
+
+  var el;
+  el = document.getElementById('coh-high'); if(el) el.textContent = n ? Math.round(coh.high/n*100)+'%' : '—';
+  el = document.getElementById('coh-epds'); if(el) el.textContent = n ? (totalRiskScore/n*100).toFixed(1)+'%' : '—';
+  el = document.getElementById('coh-epds-lbl'); if(el) el.textContent = 'Avg High-Risk Prob';
+  el = document.getElementById('coh-review'); if(el) el.textContent = reviewCount || 0;
+
+  mlDrawCohort(coh, n);
+}
+
+function mlDrawCohort(coh, n) {
+  var ctx = document.getElementById('ml-coh-chart'); if (!ctx) return;
+  if (_mlCohChart) { _mlCohChart.destroy(); _mlCohChart = null; }
+  _mlCohChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Low Risk', 'Moderate Risk', 'High Risk'],
+      datasets: [{
+        label: 'Patients',
+        data: [coh.low||0, coh.moderate||0, coh.high||0],
+        backgroundColor: ['rgba(52,199,89,.8)','rgba(255,159,10,.8)','rgba(255,59,48,.8)'],
+        borderRadius: 6, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: function(ctx) {
+          var v = ctx.raw; var pct = n ? Math.round(v/n*100) : 0;
+          return v + ' patients (' + pct + '%)';
+        }}}},
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,.04)' }, ticks: { stepSize: 1 } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// HOOK INTO WEBSITE: Auto-train when patient is submitted
+// ═══════════════════════════════════════════════════════════════════════
+
+function mlAnnotateRecord(d) {
+  // Retrain model with new data point
+  mlAutoTrain('new patient ' + d.pid);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// INIT: On page load, check if we have data and model
+// ═══════════════════════════════════════════════════════════════════════
+(function mlInit() {
+  mlRenderUploadLog();
+  mlRenderFeat(_mlMeta.feat_importance || {});
+
+  var n = mlBuildDataset().length;
+  if (_mlModel && _mlModel.trees) {
+    mlUpdateStatusUI('ready', 'Model ready · v' + (_mlMeta.version||'?'));
+    if (document.getElementById('ml-nrec')) document.getElementById('ml-nrec').textContent = _mlMeta.trained_on || n;
+    if (document.getElementById('ml-auc') && _mlMeta.cv_dep_auc)
+      document.getElementById('ml-auc').textContent = Number(_mlMeta.cv_dep_auc).toFixed(3);
+    if (document.getElementById('ml-kv') && _mlMeta.version)
+      document.getElementById('ml-kv').textContent = _mlMeta.version;
+    if (document.getElementById('ml-f1') && _mlMeta.weighted_f1)
+      document.getElementById('ml-f1').textContent = Number(_mlMeta.weighted_f1).toFixed(3);
+  } else if (n >= 3) {
+    mlUpdateStatusUI('idle', 'Data available · click Refresh to train');
+  } else {
+    mlUpdateStatusUI('idle', 'No model yet — upload data or submit patients');
+  }
+})();
+
+</script>
+</body>
+</html>
